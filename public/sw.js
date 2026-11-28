@@ -23,13 +23,35 @@ self.addEventListener('activate', (event) => {
   )
 })
 
-// לחיצה על התראת הטיימר: חוזרים לאפליקציה הפתוחה, או פותחים אותה על מסך הטיימר
+// תזכורת לחוג או אירוע, שנשלחה מהשרת (send-reminders ב־Supabase). מגיעה גם כשהאפליקציה סגורה.
+self.addEventListener('push', (event) => {
+  let data = {}
+  try {
+    data = event.data ? event.data.json() : {}
+  } catch {
+    data = { body: event.data ? event.data.text() : '' }
+  }
+  event.waitUntil(
+    self.registration.showNotification(data.title || 'מכינים שבת', {
+      body: data.body || '',
+      tag: data.tag,
+      icon: '/icons/icon-192.png',
+      badge: '/icons/icon-192.png',
+      vibrate: [200, 100, 200],
+      data: { url: data.url || '/' },
+    }),
+  )
+})
+
+// לחיצה על התראה: חוזרים לאפליקציה הפתוחה במסך המתאים, או פותחים אותה
 self.addEventListener('notificationclick', (event) => {
   event.notification.close()
+  const url = (event.notification.data && event.notification.data.url) || '/#/timer'
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windows) => {
       const open = windows.find((w) => 'focus' in w)
-      return open ? open.focus() : self.clients.openWindow('/#/timer')
+      if (!open) return self.clients.openWindow(url)
+      return open.focus().then((client) => ('navigate' in client ? client.navigate(url).catch(() => client) : client))
     }),
   )
 })

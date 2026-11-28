@@ -654,6 +654,37 @@ select.input {
   gap: 8px;
 }
 
+.sheet__hint {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.reminders__group {
+  display: grid;
+  gap: 8px;
+}
+
+.reminders__label {
+  font-weight: 700;
+}
+
+.reminders__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.reminders__options .person-chip {
+  flex: none;
+  padding: 0 14px;
+}
+
+.reminders__options .chip-btn[aria-pressed='true'] {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+
 .btn--wide {
   inline-size: 100%;
   min-block-size: 52px;

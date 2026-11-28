@@ -59,5 +59,7 @@ export async function dbRpc<T>(fn: string, args: object, { code, signal }: DbOpt
     body: JSON.stringify(args),
     signal,
   })
-  return (await response.json()) as T
+  // פונקציה שמחזירה void עונה בגוף ריק
+  const text = await response.text()
+  return (text ? JSON.parse(text) : null) as T
 }
