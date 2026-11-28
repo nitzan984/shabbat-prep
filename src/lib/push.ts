@@ -59,8 +59,23 @@ function keyBytes(base64url: string): Uint8Array<ArrayBuffer> {
   return bytes
 }
 
+/**
+ * ה־service worker של האתר, כשהוא פעיל. בלי רישום (ב־dev, או כשהרישום נכשל) מחזירים null
+ * מיד, במקום לחכות ל־serviceWorker.ready שלא יסתיים אף פעם.
+ */
+async function activeRegistration(): Promise<ServiceWorkerRegistration | null> {
+  if (!('serviceWorker' in navigator)) return null
+  const registration = await navigator.serviceWorker.getRegistration()
+  if (!registration) return null
+  return registration.active ? registration : navigator.serviceWorker.ready
+}
+
 async function currentSubscription(create: boolean, code: string): Promise<PushSubscription | null> {
-  const registration = await navigator.serviceWorker.ready
+  const registration = await activeRegistration()
+  if (!registration) {
+    if (create) throw new Error('no service worker')
+    return null
+  }
   const existing = await registration.pushManager.getSubscription()
   if (existing || !create) return existing
   const publicKey = await dbRpc<string | null>('push_public_key', {}, { code })
@@ -119,8 +134,8 @@ export async function updateReminders(patch: Partial<Omit<ReminderPrefs, 'enable
 export async function disableReminders() {
   prefsStore.set((p) => ({ ...p, enabled: false }))
   try {
-    const registration = await navigator.serviceWorker.ready
-    const subscription = await registration.pushManager.getSubscription()
+    const registration = await activeRegistration()
+    const subscription = registration && (await registration.pushManager.getSubscription())
     if (!subscription) return
     const code = getFamilyCode()
     if (code) await dbRpc('delete_push_subscription', { p_endpoint: subscription.endpoint }, { code })

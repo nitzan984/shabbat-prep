@@ -2,7 +2,7 @@
  * בדיקה מול Supabase האמיתי, על "משפחת בדיקה" נפרדת. מורצת רק עם `pnpm test:live`.
  */
 import { describe, expect, it } from 'vitest'
-import { dbDelete, dbInsert, dbSelect, dbUpdate } from './db'
+import { dbDelete, dbInsert, dbRpc, dbSelect, dbUpdate } from './db'
 import { tasksSpec, verifyFamilyCode } from './shared'
 
 const code = process.env.TEST_FAMILY_CODE ?? ''
@@ -39,5 +39,31 @@ live('Supabase, family code access', () => {
     await expect(
       dbInsert('tasks', { list: 'weekday', text: 'בלי תאריך' }, { code, signal: signal() }),
     ).rejects.toThrow(/400/)
+  })
+})
+
+live('Supabase, reminder subscriptions', () => {
+  const subscription = (endpoint: string) => ({
+    p_endpoint: endpoint,
+    p_p256dh: 'test-p256dh',
+    p_auth: 'test-auth',
+    p_people: ['michal'],
+    p_lead_minutes: 15,
+  })
+
+  it('serves the VAPID public key', async () => {
+    const key = await dbRpc<string | null>('push_public_key', {}, { code, signal: signal() })
+    expect(key).toMatch(/^[A-Za-z0-9_-]{80,}$/)
+  })
+
+  it('saves and deletes a subscription with the family code only', async () => {
+    const endpoint = `https://push.invalid/test-${crypto.randomUUID()}`
+    await expect(
+      dbRpc('save_push_subscription', subscription(endpoint), { code: 'wrong-code-0000', signal: signal() }),
+    ).rejects.toThrow(/40[13]/)
+
+    // void בשרת = גוף ריק: dbRpc מחזיר null ולא נופל על JSON
+    expect(await dbRpc('save_push_subscription', subscription(endpoint), { code, signal: signal() })).toBeNull()
+    expect(await dbRpc('delete_push_subscription', { p_endpoint: endpoint }, { code, signal: signal() })).toBeNull()
   })
 })
