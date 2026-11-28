@@ -1518,6 +1518,12 @@ select.input {
   --p-ink: #b45309;
   --p-tint: #fef3c7;
 }
+.person-select--amit,
+.person-tag--amit,
+.person-chip--amit {
+  --p-ink: #0369a1;
+  --p-tint: #e0f2fe;
+}
 .person-tag--family,
 .person-chip--all {
   --p-ink: #1e1b4b;
@@ -1826,15 +1832,17 @@ select.input {
 
 .person-filter {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   overflow-x: auto;
   scrollbar-width: none;
 }
 
+/* כל השמות נכנסים בשורה אחת גם בטלפון קטן; אם לא, השורה נגללת */
 .person-chip {
-  flex: none;
+  flex: 1 0 auto;
+  max-inline-size: 140px;
   min-block-size: 44px;
-  padding: 0 18px;
+  padding: 0 10px;
   border: 2px solid var(--p-tint);
   border-radius: 999px;
   background: #fff;
