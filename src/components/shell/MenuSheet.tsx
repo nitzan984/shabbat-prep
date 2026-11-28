@@ -1,10 +1,12 @@
 import { useState, type Ref } from 'react'
 import { inviteLink, leaveFamily, useFamily } from '../../hooks/useFamily'
 import { showToast } from '../../hooks/useNotices'
+import { disableReminders } from '../../lib/push'
 import { applyUpdate, checkForUpdate, currentBuild, formatBuildTime, useUpdateAvailable } from '../../lib/update'
 import { FamilyGate } from '../FamilyGate'
 import { Icon } from '../ui/Icon'
 import { InstallButton } from './InstallButton'
+import { RemindersSection } from './RemindersSection'
 
 async function shareInvite(code: string) {
   const url = inviteLink(code)
@@ -21,13 +23,14 @@ async function shareInvite(code: string) {
   }
 }
 
-/** גיליון הגדרות: חיבור למשפחה, שיתוף קישור הזמנה, התקנת האפליקציה והגרסה. */
+/** גיליון הגדרות: חיבור למשפחה, תזכורות, התקנת האפליקציה והגרסה. */
 export function MenuSheet({ ref }: { ref: Ref<HTMLDialogElement> }) {
   const family = useFamily()
 
   const leave = () => {
     if (!window.confirm('להתנתק מהרשימות של המשפחה במכשיר הזה?')) return
-    leaveFamily()
+    // קודם מבטלים את התזכורות (צריך את קוד המשפחה כדי למחוק אותן בשרת)
+    void disableReminders().finally(leaveFamily)
     showToast('המכשיר התנתק מהרשימות')
   }
 
@@ -68,6 +71,8 @@ export function MenuSheet({ ref }: { ref: Ref<HTMLDialogElement> }) {
           <FamilyGate />
         )}
       </section>
+
+      {family.code && <RemindersSection />}
 
       <section className="sheet__section" aria-labelledby="menu-install">
         <h3 id="menu-install" className="sheet__subtitle">

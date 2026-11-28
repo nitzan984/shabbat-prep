@@ -25,6 +25,15 @@ pnpm run deploy:manual  # פריסה ידנית מהמחשב (בדרך כלל ל
 - משתני סביבה (ב־Vercel וב־`.env.local`): `VITE_SUPABASE_URL`, `VITE_SUPABASE_KEY` (מפתח publishable, ציבורי מטבעו). לבדיקות החיות גם `TEST_FAMILY_CODE`.
 - Vercel Cron (`api/keepalive.ts`) פונה ל־Supabase פעם ביום, כדי שהפרויקט החינמי לא יושהה.
 
+## תזכורות לחוגים ואירועים
+
+- מפעילים בכל טלפון בנפרד: הגדרות ← "תזכורות לחוגים ואירועים". בוחרים כמה זמן לפני ועל מי. אירועים של כל המשפחה מגיעים תמיד.
+- באנדרואיד עובד מ־Chrome או מהאפליקציה המותקנת. באייפון רק מהאפליקציה שהותקנה למסך הבית.
+- הטלפון נשמר בטבלה `push_subscriptions`, דרך הפונקציות `save_push_subscription` ו־`delete_push_subscription`. שתיהן פועלות רק עם קוד המשפחה.
+- pg_cron קורא כל דקה לפונקציית ה־Edge `supabase/functions/send-reminders`. היא לוקחת מ־`claim_due_reminders` את מה שהגיע זמנו, ושולחת התראת Push. תזכורת שפוספסה ביותר מ־5 דקות לא נשלחת באיחור, ואותה תזכורת לא נשלחת פעמיים.
+- מפתחות VAPID נוצרים בהרצה הראשונה: הפרטי נשמר ב־Vault, הציבורי בטבלה `app_private.settings`. אין סודות בריפו.
+- פריסת הפונקציה: `supabase functions deploy send-reminders --no-verify-jwt`. pg_cron שולח במקום JWT סוד משותף, `x-cron-secret`, שנשמר ב־Vault.
+
 ## פריסה
 
 הריפו מחובר ל־Vercel: כל push ל־`main` נפרס אוטומטית ל־production, וכל ענף אחר מקבל כתובת preview משלו.
