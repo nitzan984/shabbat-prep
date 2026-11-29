@@ -13,10 +13,48 @@ test.describe('יומן: שבוע, חודש ושנה', () => {
     await page.goto('/#/week')
   })
 
-  test('הלשונית נקראת יומן ונפתחת בתצוגת שבוע', async ({ page }) => {
+  test('הלשונית נקראת יומן ונפתחת בתצוגת יום, על היום', async ({ page }) => {
     await expect(page.getByRole('link', { name: /יומן/ })).toBeVisible()
-    await expect(views(page).getByRole('button', { name: 'שבוע' })).toHaveAttribute('aria-pressed', 'true')
-    await expect(page.getByRole('group', { name: 'בחירת יום' })).toBeVisible()
+    await expect(views(page).getByRole('button', { name: 'יום' })).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.getByRole('heading', { name: /^היום.*29 בנובמבר.*י״ט בכסלו/ })).toBeVisible()
+    await expect(dayPanel(page).getByRole('button', { name: /18:45 שיעור מחוננים שיר/ })).toBeVisible()
+  })
+
+  test('תצוגת יום: חצים ליום הבא והקודם, וחזרה להיום', async ({ page }) => {
+    await page.getByRole('button', { name: 'היום הבא' }).click()
+    await expect(page.getByRole('heading', { name: /^מחר.*30 בנובמבר/ })).toBeVisible()
+    await expect(dayPanel(page).getByRole('button', { name: /17:15 חוג אלקטרוניקה עמית/ })).toBeVisible()
+
+    await page.getByRole('button', { name: 'היום הבא' }).click()
+    await expect(page.getByRole('heading', { name: /^יום שלישי.*1 בדצמבר/ })).toBeVisible()
+    await expect(dayPanel(page).getByRole('button', { name: /שיעור (גיטרה|תורה)/ })).toHaveCount(2)
+
+    await page.getByRole('button', { name: 'חזרה להיום' }).click()
+    await expect(page.getByRole('heading', { name: /^היום/ })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'חזרה להיום' })).toHaveCount(0)
+
+    await page.getByRole('button', { name: 'היום הקודם' }).click()
+    await expect(page.getByRole('heading', { name: /^אתמול.*28 בנובמבר/ })).toBeVisible()
+  })
+
+  test('תצוגת יום: החלקה ימינה עוברת ליום הבא, שמאלה ליום הקודם', async ({ page }) => {
+    const swipe = (dx: number) =>
+      dayPanel(page).evaluate((el, dx) => {
+        const rect = el.getBoundingClientRect()
+        const at = (x: number) => new Touch({ identifier: 1, target: el, clientX: x, clientY: rect.top + 40 })
+        const x0 = rect.left + rect.width / 2
+        el.dispatchEvent(new TouchEvent('touchstart', { bubbles: true, touches: [at(x0)], changedTouches: [at(x0)] }))
+        el.dispatchEvent(new TouchEvent('touchend', { bubbles: true, touches: [], changedTouches: [at(x0 + dx)] }))
+      }, dx)
+
+    await swipe(120)
+    await expect(page.getByRole('heading', { name: /^מחר/ })).toBeVisible()
+    await swipe(-120)
+    await swipe(-120)
+    await expect(page.getByRole('heading', { name: /^אתמול/ })).toBeVisible()
+    // תנועה קטנה לא מזיזה
+    await swipe(20)
+    await expect(page.getByRole('heading', { name: /^אתמול/ })).toBeVisible()
   })
 
   test('תצוגת חודש: תאריך עברי, ספירת חוגים, ופרטי היום בלחיצה', async ({ page }) => {
@@ -58,9 +96,14 @@ test.describe('יומן: שבוע, חודש ושנה', () => {
     await expect(page.getByRole('heading', { name: /מרץ 2027.*אדר ב׳/ })).toBeVisible()
   })
 
-  test('התצוגה האחרונה נשמרת במכשיר', async ({ page }) => {
+  test('כל פתיחה של האפליקציה מתחילה שוב ביום של היום', async ({ page }) => {
     await views(page).getByRole('button', { name: 'שנה' }).click()
-    await page.reload()
+    // בתוך אותה פתיחה התצוגה נשמרת במעבר בין לשוניות
+    await page.getByRole('link', { name: /טיימר/ }).click()
+    await page.getByRole('link', { name: /יומן/ }).click()
     await expect(views(page).getByRole('button', { name: 'שנה' })).toHaveAttribute('aria-pressed', 'true')
+
+    await page.reload()
+    await expect(views(page).getByRole('button', { name: 'יום' })).toHaveAttribute('aria-pressed', 'true')
   })
 })

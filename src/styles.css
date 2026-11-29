@@ -2782,7 +2782,7 @@ body:has(.update-banner) .toasts {
 /* ================= יומן: מתג תצוגה, חודש ושנה ================= */
 .view-switch {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 4px;
   padding: 4px;
   border-radius: 999px;
@@ -3082,7 +3082,7 @@ body:has(.update-banner) .toasts {
 @media (min-width: 740px) {
   .view-switch {
     justify-self: start;
-    inline-size: min(100%, 420px);
+    inline-size: min(100%, 520px);
   }
 
   .month-cell {
@@ -3195,4 +3195,10 @@ body:has(.update-banner) .toasts {
     grid-template-columns: 150px 1fr;
     align-items: center;
   }
+}
+
+/* ================= היומן: תצוגת יום ================= */
+.day-view__head {
+  display: grid;
+  gap: 8px;
 }

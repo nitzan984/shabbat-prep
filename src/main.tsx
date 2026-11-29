@@ -9,7 +9,7 @@ import { initUpdateCheck } from './lib/update'
 import './styles.css'
 
 // הרשימות עברו לשרת: מנקים את העותקים המקומיים מהגרסה הראשונה
-;['tasks', 'checklist', 'recipes'].forEach(removeKey)
+;['tasks', 'checklist', 'recipes', 'calendar-view'].forEach(removeKey)
 consumeInviteLink()
 initPwa()
 initUpdateCheck()

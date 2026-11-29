@@ -1,3 +1,4 @@
+import type { ReactNode, TouchEvent } from 'react'
 import { taskActions } from '../../hooks/useTasks'
 import type { PersonFilter } from '../../lib/family'
 import { hebrewDate } from '../../lib/hebrewDate'
@@ -18,7 +19,11 @@ const editOccurrence = (o: Occurrence): EventEditing => ({
   occurrence: o.event.repeat === 'weekly' ? { date: o.date, skipped: o.skipped } : null,
 })
 
-/** פרטי יום אחד: מה כתוב בלוח, חוגים ואירועים, ומשימות. משותף לתצוגת השבוע ולתצוגת החודש. */
+/**
+ * פרטי יום אחד: מה כתוב בלוח, חוגים ואירועים, ומשימות. משותף לתצוגות היום, השבוע והחודש.
+ * header: כותרת משלה (בתצוגת יום: עם חצים), במקום שם היום. חייבת לכלול כותרת עם id="day-title".
+ * onSwipe: החלקה אופקית על הכרטיס (בתצוגת יום: מעבר בין ימים).
+ */
 export function DayPanel({
   day,
   today,
@@ -27,6 +32,8 @@ export function DayPanel({
   notes,
   filter,
   onOpen,
+  header,
+  onSwipe,
 }: {
   day: IsoDate
   today: IsoDate
@@ -35,17 +42,22 @@ export function DayPanel({
   notes: DayNote[]
   filter: PersonFilter
   onOpen: (value: EventEditing) => void
+  header?: ReactNode
+  onSwipe?: (direction: 'next' | 'previous') => void
 }) {
   const heb = hebrewDate(day)
+  const swipe = onSwipe ? swipeHandlers(onSwipe) : {}
   return (
-    <section className="week-card day-panel" aria-labelledby="day-title">
-      <h2 id="day-title" className="day-panel__title">
-        {day === today ? 'היום · ' : ''}
-        {formatGregorianLong(day).replace(/ \d{4}$/, '')}
-        <span className="day-panel__hebrew">
-          {heb.dayLabel} ב{heb.month}
-        </span>
-      </h2>
+    <section className="week-card day-panel" aria-labelledby="day-title" {...swipe}>
+      {header ?? (
+        <h2 id="day-title" className="day-panel__title">
+          {day === today ? 'היום · ' : ''}
+          {formatGregorianLong(day).replace(/ \d{4}$/, '')}
+          <span className="day-panel__hebrew">
+            {heb.dayLabel} ב{heb.month}
+          </span>
+        </h2>
+      )}
 
       {notes.length > 0 && <DayNotes notes={notes} />}
 
@@ -176,4 +188,25 @@ export function AgendaList({
       ))}
     </ol>
   )
+}
+
+/**
+ * החלקה אופקית ברורה (לפחות 60px, ופי שניים יותר מאשר אנכית), לא מתוך שדה טקסט.
+ * מימין לשמאל: גרירה ימינה מביאה את היום הבא (שנמצא משמאל, כמו החץ).
+ */
+function swipeHandlers(onSwipe: (direction: 'next' | 'previous') => void) {
+  let start: { x: number; y: number } | null = null
+  return {
+    onTouchStart: (e: TouchEvent) => {
+      const target = e.target as HTMLElement
+      start = target.closest('input, textarea, select') ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY }
+    },
+    onTouchEnd: (e: TouchEvent) => {
+      if (!start) return
+      const dx = e.changedTouches[0].clientX - start.x
+      const dy = e.changedTouches[0].clientY - start.y
+      start = null
+      if (Math.abs(dx) >= 60 && Math.abs(dx) > 2 * Math.abs(dy)) onSwipe(dx > 0 ? 'next' : 'previous')
+    },
+  }
 }

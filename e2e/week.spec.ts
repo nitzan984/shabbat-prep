@@ -12,6 +12,8 @@ test.describe('מסך השבוע', () => {
     await page.clock.install({ time: SUNDAY_MORNING })
     await mockBackend(page)
     await page.goto('/#/week')
+    // היומן נפתח בתצוגת יום; הבדיקות האלה על תצוגת השבוע
+    await page.getByRole('group', { name: 'תצוגה' }).getByRole('button', { name: 'שבוע' }).click()
   })
 
   test('כל בני המשפחה בשורת הסינון, כולל עמית ואצ׳ם', async ({ page }) => {
