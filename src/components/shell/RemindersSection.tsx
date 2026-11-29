@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { showToast } from '../../hooks/useNotices'
 import { PEOPLE, type PersonId } from '../../lib/family'
+import { hasNativeAlarm } from '../../lib/nativeAlarm'
 import {
   disableReminders,
   enableReminders,
@@ -48,6 +49,13 @@ export function RemindersSection() {
   let content
   if (support === 'needs-install') {
     content = <p>באייפון תזכורות עובדות רק מהאפליקציה המותקנת: בספארי לוחצים על שיתוף ואז "הוספה למסך הבית".</p>
+  } else if (support === 'unsupported' && hasNativeAlarm()) {
+    content = (
+      <p>
+        באפליקציית האנדרואיד אי אפשר עדיין להפעיל את התזכורות. מפעילים אותן פעם אחת מ־Chrome באותו טלפון: פותחים את
+        האתר ב־Chrome ← הגדרות ← "הפעלת תזכורות". הן יגיעו גם כש־Chrome סגור.
+      </p>
+    )
   } else if (support === 'unsupported') {
     content = <p>הדפדפן הזה לא תומך בהתראות. נסו מ־Chrome בטלפון.</p>
   } else if (!prefs.enabled) {

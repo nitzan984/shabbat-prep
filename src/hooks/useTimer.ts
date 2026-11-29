@@ -8,6 +8,7 @@ import {
   vibrate,
 } from '../lib/alarm'
 import { primeKeepAlive, startKeepAlive, stopKeepAlive } from '../lib/keepAlive'
+import { cancelNativeAlarm, hasNativeAlarm, scheduleNativeAlarm } from '../lib/nativeAlarm'
 import { createPersistentStore, useStore } from '../lib/store'
 import { formatClock } from '../lib/time'
 
@@ -75,6 +76,8 @@ export function remainingMs(state: TimerState, now: number): number {
 let timeoutId: ReturnType<typeof setTimeout> | undefined
 let scheduledEndAt: number | null = null
 let alarmArmed = false
+/** באפליקציית האנדרואיד: שעון מעורר נייטיב במקום הצליל וה"השארה ערה" של האתר */
+const native = typeof window !== 'undefined' && hasNativeAlarm()
 
 function finish() {
   const s = timerStore.get()
@@ -92,6 +95,8 @@ function finish() {
     return
   }
   timerStore.set({ status: 'done', durationMs: s.durationMs, label: s.label, finishedAt: s.endAt })
+  // באפליקציית האנדרואיד השעון המעורר של הטלפון כבר מצלצל
+  if (native) return
   if (!alarmArmed) scheduleAlarm(Date.now())
   vibrate()
   void notifyDone(s.label)
@@ -115,18 +120,21 @@ function syncKeepAlive(s: TimerState) {
 /** מיישר את ה־setTimeout והצליל למצב ב־store (כולל שינוי מטאב אחר). */
 function sync() {
   const s = timerStore.get()
-  if (typeof window !== 'undefined') syncKeepAlive(s)
+  if (typeof window !== 'undefined' && !native) syncKeepAlive(s)
   if (s.status === 'running') {
     if (scheduledEndAt === s.endAt) return
     clearTimeout(timeoutId)
     scheduledEndAt = s.endAt
-    alarmArmed = scheduleAlarm(s.endAt)
+    if (native) scheduleNativeAlarm(s.endAt, s.label)
+    else alarmArmed = scheduleAlarm(s.endAt)
     timeoutId = setTimeout(finish, Math.max(0, s.endAt - Date.now()))
     return
   }
+  const wasScheduled = scheduledEndAt !== null
   clearTimeout(timeoutId)
   scheduledEndAt = null
   if (s.status !== 'done') {
+    if (native && (wasScheduled || s.status === 'idle')) cancelNativeAlarm()
     cancelAlarm()
     alarmArmed = false
   }

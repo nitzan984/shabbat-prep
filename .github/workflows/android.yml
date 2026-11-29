@@ -1,0 +1,101 @@
+# בונה את אפליקציית האנדרואיד (APK). ב־main גם מפרסם אותה ב־GitHub Releases,
+# כך שהקישור הקבוע תמיד מוריד את הגרסה האחרונה:
+# https://github.com/nitzan984/shabbat-prep/releases/latest/download/shabbat-prep.apk
+#
+# האפליקציה פותחת את האתר החי, ולכן שינויים באתר לא דורשים APK חדש.
+# APK חדש נבנה רק כשמשהו בצד האנדרואיד משתנה (או בהפעלה ידנית).
+name: Android
+
+on:
+  push:
+    paths:
+      - android/**
+      - capacitor.config.ts
+      - package.json
+      - pnpm-lock.yaml
+      - .github/workflows/android.yml
+  pull_request:
+    paths:
+      - android/**
+      - capacitor.config.ts
+      - .github/workflows/android.yml
+  workflow_dispatch:
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    env:
+      VITE_SUPABASE_URL: https://example.supabase.co
+      VITE_SUPABASE_KEY: ci-placeholder-key
+      ANDROID_VERSION_CODE: ${{ github.run_number }}
+      ANDROID_VERSION_NAME: 1.0.${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - run: pnpm install --frozen-lockfile
+
+      # Capacitor מעתיק את ה־build לאפליקציה (גיבוי בלבד: האפליקציה טוענת את האתר החי)
+      - run: pnpm build
+
+      - run: pnpm exec cap sync android
+
+      - name: Signing key
+        id: key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.p12"
+            echo "path=$RUNNER_TEMP/release.p12" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::No signing key: building with the debug key (cannot update an installed release)."
+          fi
+
+      - name: Build
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ steps.key.outputs.path }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: ./gradlew assembleRelease --no-daemon --stacktrace
+
+      - name: Collect APK
+        run: cp android/app/build/outputs/apk/release/app-release.apk shabbat-prep.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shabbat-prep-apk
+          path: shabbat-prep.apk
+          retention-days: 30
+
+      - name: Publish release
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && steps.key.outputs.path != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "android-v${ANDROID_VERSION_NAME}" shabbat-prep.apk \
+            --title "מכינים שבת לאנדרואיד ${ANDROID_VERSION_NAME}" \
+            --notes "מורידים את shabbat-prep.apk בטלפון, פותחים ומאשרים התקנה. גרסה חדשה מותקנת מעל הקודמת." \
+            --target "$GITHUB_SHA" \
+            --latest
