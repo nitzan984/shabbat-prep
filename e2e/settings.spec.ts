@@ -75,3 +75,16 @@ test.describe('תזכורות לחוגים ואירועים', () => {
     )
   })
 })
+
+test.describe('אפליקציית אנדרואיד', () => {
+  test('בטלפון אנדרואיד יש קישור להורדת ה־APK האחרון', async ({ page }) => {
+    await mockBackend(page)
+    await page.goto('/#/timer')
+    const settings = await openSettings(page)
+    const link = settings.getByRole('link', { name: 'הורדת האפליקציה (APK)' })
+    await expect(link).toHaveAttribute(
+      'href',
+      'https://github.com/nitzan984/shabbat-prep/releases/latest/download/shabbat-prep.apk',
+    )
+  })
+})
