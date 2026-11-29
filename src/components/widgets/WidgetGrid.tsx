@@ -120,7 +120,7 @@ export function WidgetGrid() {
                 <button
                   type="button"
                   id={`move-${id}--1`}
-                  className="icon-btn icon-btn--on-color"
+                  className="icon-btn"
                   aria-label={`הזזת ${title} למקום הקודם`}
                   disabled={index === 0}
                   onClick={() => move(id, -1)}
@@ -130,7 +130,7 @@ export function WidgetGrid() {
                 <button
                   type="button"
                   id={`move-${id}-1`}
-                  className="icon-btn icon-btn--on-color"
+                  className="icon-btn"
                   aria-label={`הזזת ${title} למקום הבא`}
                   disabled={index === visible.length - 1}
                   onClick={() => move(id, 1)}
@@ -139,7 +139,7 @@ export function WidgetGrid() {
                 </button>
                 <button
                   type="button"
-                  className="icon-btn icon-btn--on-color"
+                  className="icon-btn"
                   aria-label={`הסתרת ${title}`}
                   onClick={() => hide(id)}
                 >

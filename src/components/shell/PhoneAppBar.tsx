@@ -42,7 +42,7 @@ export function PhoneAppBar({ week, onMenu }: { week: ShabbatWeekView; onMenu: (
           <h1 className="appbar__title">{title ?? APP_NAME}</h1>
           <p className="appbar__subtitle">{subtitle}</p>
         </div>
-        <button type="button" className="icon-btn icon-btn--on-color" aria-label="הגדרות ושיתוף" onClick={onMenu}>
+        <button type="button" className="icon-btn" aria-label="הגדרות ושיתוף" onClick={onMenu}>
           <Icon name="settings" />
         </button>
       </div>
