@@ -1,6 +1,7 @@
 import { useState, type DragEvent } from 'react'
 import { layoutActions, useLayout, type WidgetId } from '../../hooks/useLayout'
 import { announce } from '../../hooks/useNotices'
+import { useShownToday, WIDGET_SECTION } from '../../hooks/useSections'
 import { Icon } from '../ui/Icon'
 import { WIDGETS } from './registry'
 
@@ -18,7 +19,9 @@ function focusById(...ids: string[]) {
 
 export function WidgetGrid() {
   const layout = useLayout()
-  const visible = layout.order.filter((id) => !layout.hidden.includes(id))
+  const shown = useShownToday()
+  // מוסתר ידנית, או שהלשונית שלו לא מוצגת היום (הגדרות ← לשוניות)
+  const visible = layout.order.filter((id) => !layout.hidden.includes(id) && shown(WIDGET_SECTION[id]))
   // מצב גרירה הוא UI מקומי בלבד
   const [dragId, setDragId] = useState<WidgetId | null>(null)
   const [overId, setOverId] = useState<WidgetId | null>(null)

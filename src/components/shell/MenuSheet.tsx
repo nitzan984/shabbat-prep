@@ -8,6 +8,7 @@ import { FamilyGate } from '../FamilyGate'
 import { Icon } from '../ui/Icon'
 import { InstallButton } from './InstallButton'
 import { RemindersSection } from './RemindersSection'
+import { SectionsSection } from './SectionsSection'
 
 async function shareInvite(code: string) {
   const url = inviteLink(code)
@@ -74,6 +75,8 @@ export function MenuSheet({ ref }: { ref: Ref<HTMLDialogElement> }) {
           <FamilyGate />
         )}
       </section>
+
+      <SectionsSection />
 
       {family.code && <RemindersSection />}
 

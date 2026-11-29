@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { israelDay } from '../lib/time'
+import { defaultRoute } from './useSections'
 
 /**
  * המסך הנוכחי, לפי ה־hash בכתובת (#/tasks). בטלפון כל טאב בסרגל התחתון הוא מסך;
@@ -14,10 +14,8 @@ const parse = (hash: string): Route | null => {
   return ROUTES.includes(name as Route) ? (name as Route) : null
 }
 
-/** בלי hash: ראשון–חמישי נפתח על היומן, שישי ושבת על הכנות לשבת */
-const defaultRoute = (): Route => (israelDay(Date.now()).weekday <= 4 ? 'week' : 'shabbat')
-
-let current: Route = typeof location === 'undefined' ? 'shabbat' : (parse(location.hash) ?? defaultRoute())
+// בלי hash: לפי היום ולפי הלשוניות שמוצגות (useSections)
+let current: Route = typeof location === 'undefined' ? 'week' : (parse(location.hash) ?? defaultRoute(Date.now()))
 const listeners = new Set<() => void>()
 const emit = () => listeners.forEach((l) => l())
 

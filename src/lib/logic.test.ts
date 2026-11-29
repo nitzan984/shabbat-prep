@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { parseReadings, stripNiqqud } from './hebrew'
+import { DEFAULT_MODES, isShown, routeShown } from '../hooks/useSections'
 import { familySurname, familyTitle } from './family'
 import { gematria, hebrewDate, hebrewMonthsSpan } from './hebrewDate'
 import { addDays, addMonths, formatCountdown, israelDay, lastOfMonth, monthGrid, monthsBetween } from './time'
@@ -153,5 +154,25 @@ describe('familyTitle', () => {
     expect(familySurname('משפחת לוי')).toBe('לוי')
     expect(familySurname('כהן')).toBe('כהן')
     expect(familySurname('המשפחה')).toBe('')
+  })
+})
+
+describe('sections by weekday', () => {
+  const modes = { ...DEFAULT_MODES }
+
+  it('shows Shabbat and recipes only on Thursday and Friday by default', () => {
+    const shownOn = (weekday: number) =>
+      (['shabbat', 'tasks', 'week', 'recipes', 'timer'] as const).filter((r) => routeShown(r, modes, weekday))
+    expect(shownOn(0)).toEqual(['tasks', 'week', 'timer'])
+    expect(shownOn(4)).toEqual(['shabbat', 'tasks', 'week', 'recipes', 'timer'])
+    expect(shownOn(5)).toEqual(['shabbat', 'tasks', 'week', 'recipes', 'timer'])
+    expect(shownOn(6)).toEqual(['tasks', 'week', 'timer'])
+  })
+
+  it('always shows the calendar, even if everything else is hidden', () => {
+    const none = { shabbat: 'hidden', tasks: 'hidden', recipes: 'hidden', timer: 'hidden' } as const
+    expect(routeShown('week', none, 3)).toBe(true)
+    expect(routeShown('timer', none, 3)).toBe(false)
+    expect(isShown('always', 2)).toBe(true)
   })
 })

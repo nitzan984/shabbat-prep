@@ -1,4 +1,4 @@
-import { firstOfMonth, lastOfMonth, type IsoDate, type MonthKey } from './time'
+import { firstOfMonth, formatWeekday, lastOfMonth, type IsoDate, type MonthKey } from './time'
 
 /**
  * תאריך עברי, מחושב במכשיר (Intl עם לוח עברי), בלי בקשה לשרת.
@@ -67,4 +67,10 @@ export function hebrewMonthsSpan(key: MonthKey): string {
   if (start.month === end.month && start.year === end.year) return `${start.month} ${start.yearLabel}`
   if (start.year === end.year) return `${start.month}–${end.month} ${end.yearLabel}`
   return `${start.month} ${start.yearLabel}–${end.month} ${end.yearLabel}`
+}
+
+/** "יום ראשון · י״ט בכסלו תשפ״ז" */
+export function todayLabel(iso: IsoDate): string {
+  const heb = hebrewDate(iso)
+  return `${formatWeekday(iso)} · ${heb.dayLabel} ב${heb.month} ${heb.yearLabel}`
 }

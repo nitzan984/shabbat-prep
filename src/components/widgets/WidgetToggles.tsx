@@ -1,10 +1,15 @@
 import { layoutActions, useLayout } from '../../hooks/useLayout'
+import { useShownToday, WIDGET_SECTION } from '../../hooks/useSections'
 import { Icon } from '../ui/Icon'
 import { WIDGETS } from './registry'
 
 /** שורת צ'יפים: לכל ווידג'ט כפתור הצגה/הסתרה. */
 export function WidgetToggles() {
   const layout = useLayout()
+  const shown = useShownToday()
+  // רק ווידג'טים שהלשונית שלהם מוצגת היום
+  const available = layout.order.filter((id) => shown(WIDGET_SECTION[id]))
+  if (available.length === 0) return null
   return (
     <nav className="toggles" aria-label="הצגה והסתרה של ווידג'טים">
       <span className="toggles__label">
@@ -12,7 +17,7 @@ export function WidgetToggles() {
         ווידג'טים
       </span>
       <ul className="toggles__list">
-        {layout.order.map((id) => {
+        {available.map((id) => {
           const visible = !layout.hidden.includes(id)
           const meta = WIDGETS[id]
           return (

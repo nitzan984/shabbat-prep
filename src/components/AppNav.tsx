@@ -3,6 +3,7 @@ import { useChecklist } from '../hooks/useChecklist'
 import { useIsPhone } from '../hooks/useMedia'
 import { useNow } from '../hooks/useNow'
 import { navigate, useRoute, type Route } from '../hooks/useRoute'
+import { useShownToday } from '../hooks/useSections'
 import { shabbatTasks, tasksOn, useTasks } from '../hooks/useTasks'
 import { remainingMs, useTimer } from '../hooks/useTimer'
 import { formatClock, israelDay } from '../lib/time'
@@ -15,7 +16,7 @@ interface NavItem {
   tone: string
 }
 
-/** בטלפון: חמישה מסכים בסרגל תחתון */
+/** בטלפון: עד חמישה מסכים בסרגל תחתון, לפי מה שמוצג היום (הגדרות ← לשוניות) */
 const PHONE_ITEMS: NavItem[] = [
   { route: 'shabbat', label: 'שבת', icon: 'candle', tone: 'info' },
   { route: 'tasks', label: 'משימות', icon: 'list', tone: 'tasks' },
@@ -24,9 +25,9 @@ const PHONE_ITEMS: NavItem[] = [
   { route: 'timer', label: 'טיימר', icon: 'timer', tone: 'timer' },
 ]
 
-/** במסך רחב: לוח השבת (עם כל הווידג'טים) והיומן */
+/** במסך רחב: לוח הבית (עם הווידג'טים, ולקראת שבת גם פרטי השבת) והיומן */
 const WIDE_ITEMS: NavItem[] = [
-  { route: 'shabbat', label: 'הכנות לשבת', icon: 'candle', tone: 'info' },
+  { route: 'shabbat', label: 'הבית', icon: 'home', tone: 'info' },
   { route: 'week', label: 'יומן', icon: 'calendar', tone: 'checklist' },
 ]
 
@@ -49,15 +50,16 @@ export function AppNav({ onMenu }: { onMenu: () => void }) {
   const checklist = useChecklist().items
   const timerBadge = useTimerBadge()
   const now = useNow(60_000)
+  const shown = useShownToday()
 
   const openShabbat =
     shabbatTasks(tasks).filter((t) => !t.done).length + checklist.filter((i) => !i.done).length
   const openToday = tasksOn(tasks, israelDay(now).iso).filter((t) => !t.done).length
   const counts: Partial<Record<Route, number>> = { tasks: openShabbat, week: openToday }
 
-  const items = phone ? PHONE_ITEMS : WIDE_ITEMS
-  // במסך רחב כל מה שאינו היומן הוא לוח השבת
-  const active: Route = phone ? route : route === 'week' ? 'week' : 'shabbat'
+  const items = phone ? PHONE_ITEMS.filter((item) => shown(item.route)) : WIDE_ITEMS
+  // בטלפון מסך מוסתר מוצג כיומן; במסך רחב כל מה שאינו היומן הוא לוח הבית
+  const active: Route = phone ? (shown(route) ? route : 'week') : route === 'week' ? 'week' : 'shabbat'
 
   const go = (event: MouseEvent<HTMLAnchorElement>, item: NavItem) => {
     event.preventDefault()
