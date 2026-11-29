@@ -5,15 +5,16 @@ import { notesByDate, useJewishCalendar } from '../../hooks/useJewishCalendar'
 import { useNow } from '../../hooks/useNow'
 import { useTasks } from '../../hooks/useTasks'
 import { PEOPLE, type PersonFilter } from '../../lib/family'
-import { addMonths, israelDay, monthOf, type MonthKey } from '../../lib/time'
+import { addMonths, israelDay, monthOf, type IsoDate, type MonthKey } from '../../lib/time'
 import type { CalendarEvent, Task } from '../../services/shared'
 import { SharedBoundary } from '../FamilyGate'
+import { DayView } from './DayView'
 import { EventDialog, type EventEditing } from './EventDialog'
 import { MonthView } from './MonthView'
 import { WeekView } from './WeekView'
 import { YearView } from './YearView'
 
-/** היומן: חוגים, אירועים ומשימות של המשפחה, בתצוגת שבוע, חודש או שנה. */
+/** היומן: חוגים, אירועים ומשימות של המשפחה, בתצוגת יום (ברירת המחדל), שבוע, חודש או שנה. */
 export function WeekScreen() {
   const tasksQuery = useTasks()
   const eventsQuery = useEvents()
@@ -34,7 +35,7 @@ export function WeekScreen() {
   )
 }
 
-const VIEW_LABELS: Record<CalendarView, string> = { week: 'שבוע', month: 'חודש', year: 'שנה' }
+const VIEW_LABELS: Record<CalendarView, string> = { day: 'יום', week: 'שבוע', month: 'חודש', year: 'שנה' }
 
 function Calendar({ tasks, events }: { tasks: Task[]; events: CalendarEvent[] }) {
   const now = useNow(60_000)
@@ -44,6 +45,8 @@ function Calendar({ tasks, events }: { tasks: Task[]; events: CalendarEvent[] })
   const filter = usePersonFilter()
   // החודש שפתוח בתצוגת החודש (משותף עם תצוגת השנה, שפותחת חודש בלחיצה)
   const [month, setMonth] = useState<MonthKey>(thisMonth)
+  // היום שפתוח בתצוגת יום
+  const [day, setDay] = useState<IsoDate>(today)
   const [editing, setEditing] = useState<EventEditing | null>(null)
   const dialogRef = useRef<HTMLDialogElement>(null)
   // הלוח העברי מתחיל חודש אחד אחורה, כמו הניווט בתצוגת החודש
@@ -86,6 +89,7 @@ function Calendar({ tasks, events }: { tasks: Task[]; events: CalendarEvent[] })
         ))}
       </div>
 
+      {view === 'day' && <DayView {...shared} day={day} onDayChange={setDay} />}
       {view === 'week' && <WeekView {...shared} weekday={weekday} />}
       {view === 'month' && <MonthView {...shared} month={month} thisMonth={thisMonth} onMonthChange={setMonth} />}
       {view === 'year' && <YearView {...shared} thisMonth={thisMonth} onOpenMonth={openMonth} />}

@@ -1,16 +1,13 @@
-import { createPersistentStore, useStore } from '../lib/store'
+import { createStore, useStore } from '../lib/store'
 
-/** איזו תצוגה פתוחה ביומן. נשמר במכשיר, כדי לחזור לאותה תצוגה בפתיחה הבאה. */
-export const CALENDAR_VIEWS = ['week', 'month', 'year'] as const
+/**
+ * איזו תצוגה פתוחה ביומן. ברירת המחדל: היום, בתצוגת יום.
+ * בתוך אותה פתיחה של האפליקציה התצוגה נשמרת, אבל כל פתיחה חדשה מתחילה שוב ביום של היום.
+ */
+export const CALENDAR_VIEWS = ['day', 'week', 'month', 'year'] as const
 export type CalendarView = (typeof CALENDAR_VIEWS)[number]
 
-const isView = (v: unknown): v is CalendarView => CALENDAR_VIEWS.includes(v as CalendarView)
-
-const viewStore = createPersistentStore<CalendarView>(
-  'calendar-view',
-  () => 'week',
-  (raw) => (isView(raw) ? raw : undefined),
-)
+const viewStore = createStore<CalendarView>('day')
 
 export const useCalendarView = () => useStore(viewStore)
 export const setCalendarView = (view: CalendarView) => viewStore.set(view)
