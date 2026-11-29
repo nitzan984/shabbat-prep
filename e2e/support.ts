@@ -3,6 +3,9 @@ import type { Page } from '@playwright/test'
 /** יום ראשון, 29.11.2026, 10:00 בבוקר (שעון ישראל). */
 export const SUNDAY_MORNING = new Date('2026-11-29T10:00:00+02:00')
 
+/** יום חמישי, 3.12.2026, 10:00 בבוקר: לקראת שבת */
+export const THURSDAY_MORNING = new Date('2026-12-03T10:00:00+02:00')
+
 export const FAMILY = { code: 'test-family', name: 'משפחת בדיקה' }
 
 type EventRow = {
@@ -56,6 +59,8 @@ export interface MockOptions {
  */
 export async function mockBackend(page: Page, { family = true, reminders }: MockOptions = {}) {
   const calls: { method: string; path: string; body: unknown }[] = []
+  // שם המשפחה בשרת המדומה: מתחלף כשהאפליקציה שומרת שם חדש
+  let familyName = FAMILY.name
 
   await page.addInitScript(
     ({ family, reminders, familyState }) => {
@@ -73,7 +78,11 @@ export async function mockBackend(page: Page, { family = true, reminders }: Mock
     const path = url.pathname.replace(/^.*\/rest\/v1\//, '')
     calls.push({ method: request.method(), path, body: request.postDataJSON?.() ?? null })
 
-    if (path === 'rpc/family_name') return route.fulfill({ json: FAMILY.name })
+    if (path === 'rpc/family_name') return route.fulfill({ json: familyName })
+    if (path === 'rpc/set_family_name') {
+      familyName = String((request.postDataJSON() as { p_name: string }).p_name).trim()
+      return route.fulfill({ json: familyName })
+    }
     if (path === 'rpc/push_public_key') return route.fulfill({ json: null })
     if (path.startsWith('rpc/')) return route.fulfill({ status: 204 })
     if (request.method() !== 'GET') return route.fulfill({ status: request.method() === 'POST' ? 201 : 204 })

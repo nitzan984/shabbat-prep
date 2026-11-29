@@ -63,7 +63,7 @@ export function RemindersSection() {
       <>
         <p>התראה בטלפון לפני כל חוג או אירוע, גם כשהאפליקציה סגורה.</p>
         {notificationsBlocked() && (
-          <p className="sheet__hint">ההתראות חסומות לאתר הזה. מאפשרים אותן בהגדרות הטלפון ← אפליקציות ← מכינים שבת (או Chrome) ← התראות.</p>
+          <p className="sheet__hint">ההתראות חסומות לאתר הזה. מאפשרים אותן בהגדרות הטלפון ← אפליקציות ← הבית שלנו (או Chrome) ← התראות.</p>
         )}
         <button type="button" className="btn btn--primary btn--wide" disabled={busy} onClick={() => void turnOn()}>
           <Icon name="bell" size={22} />

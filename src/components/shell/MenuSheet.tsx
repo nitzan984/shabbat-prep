@@ -1,19 +1,21 @@
-import { useState, type Ref } from 'react'
-import { inviteLink, leaveFamily, useFamily } from '../../hooks/useFamily'
+import { useState, type FormEvent, type Ref } from 'react'
+import { inviteLink, leaveFamily, renameFamily, useFamily, useFamilyTitle } from '../../hooks/useFamily'
 import { showToast } from '../../hooks/useNotices'
+import { APP_NAME, familySurname } from '../../lib/family'
 import { disableReminders } from '../../lib/push'
 import { applyUpdate, checkForUpdate, currentBuild, formatBuildTime, useUpdateAvailable } from '../../lib/update'
 import { FamilyGate } from '../FamilyGate'
 import { Icon } from '../ui/Icon'
 import { InstallButton } from './InstallButton'
 import { RemindersSection } from './RemindersSection'
+import { SectionsSection } from './SectionsSection'
 
 async function shareInvite(code: string) {
   const url = inviteLink(code)
-  const text = 'הצטרפות לרשימות של המשפחה במכינים שבת'
+  const text = `הצטרפות לרשימות של המשפחה ב״${APP_NAME}״`
   try {
     if (navigator.share) {
-      await navigator.share({ title: 'מכינים שבת', text, url })
+      await navigator.share({ title: APP_NAME, text, url })
       return
     }
     await navigator.clipboard.writeText(url)
@@ -26,6 +28,7 @@ async function shareInvite(code: string) {
 /** גיליון הגדרות: חיבור למשפחה, תזכורות, התקנת האפליקציה והגרסה. */
 export function MenuSheet({ ref }: { ref: Ref<HTMLDialogElement> }) {
   const family = useFamily()
+  const title = useFamilyTitle()
 
   const leave = () => {
     if (!window.confirm('להתנתק מהרשימות של המשפחה במכשיר הזה?')) return
@@ -55,8 +58,9 @@ export function MenuSheet({ ref }: { ref: Ref<HTMLDialogElement> }) {
         {family.code ? (
           <>
             <p>
-              המכשיר מחובר לרשימות של <strong>{family.name ?? 'המשפחה'}</strong>. כל שינוי מגיע לכל המכשירים תוך כמה שניות.
+              המכשיר מחובר לרשימות של <strong>{title ?? 'המשפחה'}</strong>. כל שינוי מגיע לכל המכשירים תוך כמה שניות.
             </p>
+            <FamilyNameForm key={family.name ?? ''} current={family.name} />
             <div className="sheet__actions">
               <button type="button" className="btn btn--primary" onClick={() => void shareInvite(family.code!)}>
                 <Icon name="share" size={20} />
@@ -71,6 +75,8 @@ export function MenuSheet({ ref }: { ref: Ref<HTMLDialogElement> }) {
           <FamilyGate />
         )}
       </section>
+
+      <SectionsSection />
 
       {family.code && <RemindersSection />}
 
@@ -121,5 +127,47 @@ function VersionSection() {
         </div>
       )}
     </section>
+  )
+}
+
+/** שם המשפחה שמופיע בכותרת. משותף: מתעדכן בכל הטלפונים של המשפחה. */
+function FamilyNameForm({ current }: { current: string | null }) {
+  const [value, setValue] = useState(() => familySurname(current))
+  const [saving, setSaving] = useState(false)
+
+  const save = async (event: FormEvent) => {
+    event.preventDefault()
+    setSaving(true)
+    const result = await renameFamily(value)
+    setSaving(false)
+    if (result === 'ok') showToast('שם המשפחה נשמר')
+    else if (result === 'invalid') showToast('כתבו שם באורך של עד 40 תווים')
+    else showToast('השם לא נשמר. בדקו חיבור ונסו שוב.')
+  }
+
+  return (
+    <form className="family-name" onSubmit={(e) => void save(e)}>
+      <label htmlFor="family-name" className="family-name__label">
+        שם המשפחה
+      </label>
+      <div className="family-name__row">
+        <input
+          id="family-name"
+          className="input"
+          value={value}
+          maxLength={40}
+          placeholder="למשל: כהן"
+          autoComplete="family-name"
+          aria-describedby="family-name-hint"
+          onChange={(e) => setValue(e.target.value)}
+        />
+        <button type="submit" className="btn btn--soft" disabled={saving || value.trim() === familySurname(current)}>
+          {saving ? 'שומרים…' : 'שמירה'}
+        </button>
+      </div>
+      <p id="family-name-hint" className="sheet__hint">
+        מופיע בכותרת אצל כל המשפחה, למשל "משפחת כהן".
+      </p>
+    </form>
   )
 }

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Icon, type IconName } from '../ui/Icon'
 
-/** כרטיס צבעוני עם כותרת, לתוכן של מסך בטלפון (בלי ידיות גרירה). */
+/** כרטיס עם כותרת, לתוכן של מסך בטלפון (בלי ידיות גרירה). */
 export function Panel({
   id,
   tone,

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { parseReadings, stripNiqqud } from './hebrew'
+import { DEFAULT_MODES, isShown, routeShown } from '../hooks/useSections'
+import { familySurname, familyTitle } from './family'
 import { gematria, hebrewDate, hebrewMonthsSpan } from './hebrewDate'
 import { addDays, addMonths, formatCountdown, israelDay, lastOfMonth, monthGrid, monthsBetween } from './time'
 import { resolveFriday, shabbatPhase } from './week'
@@ -134,5 +136,43 @@ describe('hebrewDate', () => {
     expect(hebrewMonthsSpan('2026-12')).toBe('כסלו–טבת תשפ״ז')
     // ראש השנה תשפ״ז: 12.9.2026
     expect(hebrewMonthsSpan('2026-09')).toBe('אלול תשפ״ו–תשרי תשפ״ז')
+  })
+})
+
+describe('familyTitle', () => {
+  it('adds "משפחת" to a surname, keeps full names, and hides the placeholder', () => {
+    expect(familyTitle('כהן')).toBe('משפחת כהן')
+    expect(familyTitle('  בן   דוד ')).toBe('משפחת בן דוד')
+    expect(familyTitle('משפחת לוי')).toBe('משפחת לוי')
+    expect(familyTitle('בית אבא')).toBe('בית אבא')
+    expect(familyTitle('המשפחה')).toBeNull()
+    expect(familyTitle('')).toBeNull()
+    expect(familyTitle(null)).toBeNull()
+  })
+
+  it('shows only the surname in the edit field', () => {
+    expect(familySurname('משפחת לוי')).toBe('לוי')
+    expect(familySurname('כהן')).toBe('כהן')
+    expect(familySurname('המשפחה')).toBe('')
+  })
+})
+
+describe('sections by weekday', () => {
+  const modes = { ...DEFAULT_MODES }
+
+  it('shows Shabbat and recipes only on Thursday and Friday by default', () => {
+    const shownOn = (weekday: number) =>
+      (['shabbat', 'tasks', 'week', 'recipes', 'timer'] as const).filter((r) => routeShown(r, modes, weekday))
+    expect(shownOn(0)).toEqual(['tasks', 'week', 'timer'])
+    expect(shownOn(4)).toEqual(['shabbat', 'tasks', 'week', 'recipes', 'timer'])
+    expect(shownOn(5)).toEqual(['shabbat', 'tasks', 'week', 'recipes', 'timer'])
+    expect(shownOn(6)).toEqual(['tasks', 'week', 'timer'])
+  })
+
+  it('always shows the calendar, even if everything else is hidden', () => {
+    const none = { shabbat: 'hidden', tasks: 'hidden', recipes: 'hidden', timer: 'hidden' } as const
+    expect(routeShown('week', none, 3)).toBe(true)
+    expect(routeShown('timer', none, 3)).toBe(false)
+    expect(isShown('always', 2)).toBe(true)
   })
 })

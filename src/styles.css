@@ -1,16 +1,26 @@
 /* ================= טוקנים ================= */
 :root {
-  --bg: #f4f0ff;
-  --ink: #1e1b4b;
-  --ink-2: #3f3a6b;
-  --muted: #565280;
-  --yellow: #ffc93c;
-  --line: rgba(30, 27, 75, 0.12);
+  /* רגוע ומקצועי: רקע ניטרלי, צבע ראשי אחד לפעולות, וצבעי המסכים רק כסימון קטן */
+  --bg: #f6f7fb;
+  --surface: #ffffff;
+  --surface-2: #f1f3f7;
+  --ink: #1f2937;
+  --ink-2: #374151;
+  --muted: #596172;
+  --line: #e5e7eb;
+  --line-strong: #e3e7ef;
+  --primary: #3b5bdb;
+  --primary-ink: #2f45b5;
+  --primary-tint: #eef2ff;
+  --primary-tint-2: #dbe4ff;
+  /* הפס של הספירה לאחור לשבת */
+  --yellow: #fff4d6;
+  --yellow-ink: #6b4200;
   --radius-xl: 28px;
   --radius-lg: 24px;
   --radius: 20px;
   --radius-sm: 14px;
-  --shadow: 0 12px 32px -16px rgba(30, 27, 75, 0.35);
+  --shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 6px 20px -10px rgba(16, 24, 40, 0.16);
   --sticky-offset: 96px;
 
   --timer: #c2410c;
@@ -140,41 +150,38 @@ svg {
 .widget--timer,
 .toggle--timer,
 .nav-tone--timer {
-  --c: var(--timer);
-  --tint: var(--timer-tint);
-  --tint2: var(--timer-tint-2);
-  --c-ink: var(--timer-ink);
+  --accent: var(--timer);
 }
 .widget--tasks,
 .toggle--tasks,
 .nav-tone--tasks {
-  --c: var(--tasks);
-  --tint: var(--tasks-tint);
-  --tint2: var(--tasks-tint-2);
-  --c-ink: var(--tasks-ink);
+  --accent: var(--tasks);
 }
 .widget--checklist,
 .toggle--checklist,
 .nav-tone--checklist {
-  --c: var(--checklist);
-  --tint: var(--checklist-tint);
-  --tint2: var(--checklist-tint-2);
-  --c-ink: var(--checklist-ink);
+  --accent: var(--checklist);
 }
 .widget--recipes,
 .toggle--recipes,
 .nav-tone--recipes {
-  --c: var(--recipes);
-  --tint: var(--recipes-tint);
-  --tint2: var(--recipes-tint-2);
-  --c-ink: var(--recipes-ink);
+  --accent: var(--recipes);
 }
 
 .nav-tone--info {
-  --c: #6d28d9;
-  --tint: #efe7ff;
-  --tint2: #e0d3ff;
-  --c-ink: #4c1d95;
+  --accent: #6d28d9;
+}
+
+/* צבע ראשי אחד לכל הכפתורים, הבחירות והלשונית הפעילה */
+:root,
+.widget,
+.toggle,
+.app-nav__item,
+.week {
+  --c: var(--primary);
+  --tint: var(--surface-2);
+  --tint2: var(--line-strong);
+  --c-ink: var(--ink);
 }
 
 /* ================= כפתורים ושדות ================= */
@@ -215,19 +222,19 @@ svg {
 }
 
 .btn--soft {
-  background: var(--tint2, #e6e0ff);
-  color: var(--c-ink, var(--ink));
+  background: var(--primary-tint);
+  color: var(--primary-ink);
 }
 
 .btn--ghost {
-  background: transparent;
-  color: var(--c-ink, var(--ink));
-  border-color: var(--tint2, #d6ceff);
+  background: var(--surface);
+  color: var(--ink-2);
+  border-color: var(--line-strong);
 }
 
 .btn--accent {
-  background: var(--yellow);
-  color: var(--ink);
+  background: var(--primary);
+  color: #fff;
 }
 
 .btn--danger {
@@ -396,12 +403,10 @@ select.input {
 /* ================= כותרת ================= */
 .site-header {
   padding-block-start: env(safe-area-inset-top);
-  background:
-    radial-gradient(circle at 12% 0%, rgba(255, 201, 60, 0.22), transparent 40%),
-    radial-gradient(circle at 90% 120%, rgba(190, 24, 93, 0.35), transparent 45%),
-    var(--ink);
-  color: #fff;
-  padding-block: calc(22px + env(safe-area-inset-top)) 20px;
+  border-block-end: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  padding-block: calc(18px + env(safe-area-inset-top)) 16px;
 }
 
 .site-header__inner {
@@ -415,9 +420,9 @@ select.input {
   place-items: center;
   inline-size: 60px;
   block-size: 60px;
-  border-radius: 20px;
-  background: rgba(255, 255, 255, 0.12);
-  color: var(--yellow);
+  border-radius: 18px;
+  background: var(--primary-tint);
+  color: var(--primary);
 }
 
 .site-header__title {
@@ -429,7 +434,7 @@ select.input {
 
 .site-header__subtitle {
   margin-block-start: 4px;
-  color: #e4e0ff;
+  color: var(--muted);
   font-size: clamp(1rem, 3.4vw, 1.2rem);
   font-weight: 500;
 }
@@ -438,12 +443,13 @@ select.input {
   position: sticky;
   top: 0;
   z-index: 20;
-  box-shadow: 0 8px 20px -12px rgba(30, 27, 75, 0.5);
+  box-shadow: 0 6px 16px -12px rgba(16, 24, 40, 0.35);
 }
 
 .countdown {
+  border-block-end: 1px solid #f5e3b3;
   background: var(--yellow);
-  color: var(--ink);
+  color: var(--yellow-ink);
 }
 
 .countdown__inner {
@@ -455,7 +461,7 @@ select.input {
 }
 
 .countdown__icon {
-  color: var(--ink);
+  color: var(--yellow-ink);
 }
 
 .countdown__text {
@@ -490,7 +496,7 @@ select.input {
   gap: 6px;
   padding: 4px 12px;
   border-radius: 999px;
-  background: rgba(30, 27, 75, 0.1);
+  background: rgba(107, 66, 0, 0.1);
 }
 
 .countdown__times dt {
@@ -509,7 +515,7 @@ select.input {
   position: sticky;
   top: 0;
   z-index: 20;
-  box-shadow: 0 8px 20px -14px rgba(30, 27, 75, 0.55);
+  box-shadow: 0 6px 16px -14px rgba(16, 24, 40, 0.4);
 }
 
 .appbar__row {
@@ -517,8 +523,9 @@ select.input {
   align-items: center;
   gap: 10px;
   padding: calc(6px + env(safe-area-inset-top)) 12px 6px 6px;
-  background: var(--ink);
-  color: #fff;
+  border-block-end: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
 }
 
 .appbar__logo {
@@ -527,8 +534,8 @@ select.input {
   inline-size: 38px;
   block-size: 38px;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.12);
-  color: var(--yellow);
+  background: var(--primary-tint);
+  color: var(--primary);
 }
 
 .appbar__titles {
@@ -544,7 +551,7 @@ select.input {
 
 .appbar__subtitle {
   overflow: hidden;
-  color: #e4e0ff;
+  color: var(--muted);
   font-size: 0.82rem;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -727,17 +734,10 @@ a.btn {
   position: relative;
   overflow: hidden;
   padding: 24px 18px 18px;
+  border: 1px solid var(--line);
   border-radius: var(--radius-lg);
-  background: linear-gradient(180deg, var(--card-tint) 0, #fff 110px);
+  background: var(--surface);
   box-shadow: var(--shadow);
-}
-
-.info-card::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  block-size: 7px;
-  background: var(--accent);
 }
 
 .info-card--parasha {
@@ -763,7 +763,7 @@ a.btn {
   align-items: center;
   gap: 10px;
   margin-block-end: 12px;
-  color: var(--card-ink);
+  color: var(--ink);
   font-size: 1.12rem;
   font-weight: 700;
 }
@@ -773,9 +773,9 @@ a.btn {
   place-items: center;
   inline-size: 40px;
   block-size: 40px;
-  border-radius: 14px;
-  background: var(--accent);
-  color: #fff;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 12%, #fff);
+  color: var(--accent);
 }
 
 .facts {
@@ -959,7 +959,7 @@ a.btn {
   block-size: 16px;
   margin-block: 12px;
   border-radius: 8px;
-  background: linear-gradient(90deg, #ece7ff 25%, #f8f6ff 50%, #ece7ff 75%);
+  background: linear-gradient(90deg, #eceef3 25%, #f7f8fa 50%, #eceef3 75%);
   background-size: 200% 100%;
   animation: shimmer 1.4s ease-in-out infinite;
 }
@@ -995,7 +995,7 @@ a.btn {
 /* ================= ניווט ראשי ================= */
 /* ברירת מחדל (אייפד ומחשב): פס עליון מתחת לפס הצהוב */
 .app-nav {
-  background: rgba(255, 255, 255, 0.96);
+  background: rgba(255, 255, 255, 0.97);
   border-block-end: 1px solid var(--line);
   backdrop-filter: saturate(1.4) blur(8px);
 }
@@ -1028,8 +1028,8 @@ a.btn {
 }
 
 .app-nav__item[aria-current='page'] {
-  background: var(--c);
-  color: #fff;
+  background: var(--primary-tint);
+  color: var(--primary-ink);
 }
 
 .app-nav__icon {
@@ -1056,9 +1056,7 @@ a.btn {
 }
 
 .app-nav__item[aria-current='page'] .app-nav__badge {
-  background: #fff;
-  border-color: var(--c);
-  color: var(--c-ink);
+  border-color: var(--primary-tint);
 }
 
 .app-nav__label--clock {
@@ -1103,19 +1101,23 @@ a.btn {
   font-variant-numeric: tabular-nums;
 }
 
-.chip--tasks {
-  background: var(--tasks-tint-2);
-  color: var(--tasks-ink);
+.chip {
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink);
 }
 
-.chip--checklist {
-  background: var(--checklist-tint-2);
-  color: var(--checklist-ink);
+/* צבע המסך רק באייקון */
+.chip--tasks svg {
+  color: var(--tasks);
 }
 
-.chip--recipes {
-  background: var(--recipes-tint-2);
-  color: var(--recipes-ink);
+.chip--checklist svg {
+  color: var(--checklist);
+}
+
+.chip--recipes svg {
+  color: var(--recipes);
 }
 
 .progress {
@@ -1133,13 +1135,13 @@ a.btn {
   block-size: 14px;
   overflow: hidden;
   border-radius: 999px;
-  background: #e9e3ff;
+  background: var(--line-strong);
 }
 
 .progress__fill {
   block-size: 100%;
   border-radius: 999px;
-  background: linear-gradient(270deg, var(--timer), var(--recipes), var(--tasks), var(--checklist));
+  background: var(--primary);
   transition: inline-size 0.4s ease;
 }
 
@@ -1177,16 +1179,22 @@ a.btn {
   gap: 8px;
   min-block-size: 44px;
   padding: 0 14px;
-  border: 2px solid var(--c);
+  border: 1px solid var(--line-strong);
   border-radius: 999px;
-  background: #fff;
-  color: var(--c-ink);
+  background: var(--surface);
+  color: var(--muted);
   font-weight: 600;
 }
 
+/* מוצג: רקע עדין בצבע הראשי. מוסתר: לבן ואפור */
 .toggle[aria-pressed='true'] {
-  background: var(--c);
-  color: #fff;
+  border-color: var(--primary-tint-2);
+  background: var(--primary-tint);
+  color: var(--primary-ink);
+}
+
+.toggle > svg:first-child {
+  color: var(--accent);
 }
 
 .toggle__state {
@@ -1220,8 +1228,9 @@ a.btn {
 }
 
 .widget {
+  border: 1px solid var(--line);
   border-radius: var(--radius-xl);
-  background: var(--tint);
+  background: var(--surface);
   box-shadow: var(--shadow);
   transition:
     opacity 0.15s ease,
@@ -1242,13 +1251,20 @@ a.btn {
   align-items: center;
   gap: 4px;
   padding: 10px 10px 10px 8px;
+  border-block-end: 1px solid var(--line);
   border-radius: var(--radius-xl) var(--radius-xl) 0 0;
-  background: var(--c);
-  color: #fff;
+  background: var(--surface);
+  color: var(--ink);
 }
 
-.widget__head :focus-visible {
-  outline-color: #fff;
+.widget__title > svg:first-child,
+.panel__title > svg:first-child {
+  flex: none;
+  box-sizing: content-box;
+  padding: 6px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent, var(--primary)) 12%, #fff);
+  color: var(--accent, var(--primary));
 }
 
 .drag-handle {
@@ -1257,13 +1273,13 @@ a.btn {
   inline-size: 32px;
   block-size: 44px;
   border-radius: 10px;
-  color: rgba(255, 255, 255, 0.9);
+  color: var(--muted);
   cursor: grab;
   touch-action: none;
 }
 
 .drag-handle:hover {
-  background: rgba(255, 255, 255, 0.18);
+  background: var(--surface-2);
 }
 
 .drag-handle:active {
@@ -1877,10 +1893,6 @@ a.btn {
 
 /* ================= היומן: תצוגת שבוע ================= */
 .week {
-  --c: #0e7490;
-  --tint: #e0f5f9;
-  --tint2: #bfe9f1;
-  --c-ink: #164e63;
   display: grid;
   gap: 14px;
 }
@@ -2405,7 +2417,8 @@ body:has(.update-banner) .toasts {
 
   .app-nav__list {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
     gap: 2px;
     padding: 4px 6px;
     overflow: visible;
@@ -3106,5 +3119,80 @@ body:has(.update-banner) .toasts {
 @media (min-width: 1100px) {
   .year-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* ================= שם המשפחה בהגדרות ================= */
+.family-name {
+  display: grid;
+  gap: 6px;
+}
+
+.family-name__label {
+  font-weight: 700;
+}
+
+.family-name__row {
+  display: flex;
+  gap: 8px;
+}
+
+.family-name__row .input {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+/* ================= הגדרות: לשוניות ================= */
+.sections-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sections-list__row {
+  display: grid;
+  gap: 6px;
+}
+
+.sections-list__name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+}
+
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--line);
+}
+
+.segmented__btn {
+  min-block-size: 40px;
+  padding-inline: 4px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 0.92rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.segmented__btn[aria-pressed='true'] {
+  background: var(--surface);
+  color: var(--primary-ink);
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.18);
+}
+
+@media (min-width: 740px) {
+  .sections-list__row {
+    grid-template-columns: 150px 1fr;
+    align-items: center;
   }
 }

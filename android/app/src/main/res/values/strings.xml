@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">מכינים שבת</string>
-    <string name="title_activity_main">מכינים שבת</string>
+    <string name="app_name">הבית שלנו</string>
+    <string name="title_activity_main">הבית שלנו</string>
     <string name="package_name">app.shabbatprep</string>
     <string name="custom_url_scheme">app.shabbatprep</string>
 </resources>

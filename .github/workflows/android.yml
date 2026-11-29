@@ -95,7 +95,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "android-v${ANDROID_VERSION_NAME}" shabbat-prep.apk \
-            --title "מכינים שבת לאנדרואיד ${ANDROID_VERSION_NAME}" \
+            --title "הבית שלנו לאנדרואיד ${ANDROID_VERSION_NAME}" \
             --notes "מורידים את shabbat-prep.apk בטלפון, פותחים ומאשרים התקנה. גרסה חדשה מותקנת מעל הקודמת." \
             --target "$GITHUB_SHA" \
             --latest

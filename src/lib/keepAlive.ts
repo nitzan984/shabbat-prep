@@ -81,7 +81,7 @@ export function startKeepAlive({ title, onPause, onPlay }: KeepAliveInfo) {
   if ('mediaSession' in navigator) {
     navigator.mediaSession.metadata = new MediaMetadata({
       title,
-      artist: 'מכינים שבת',
+      artist: 'הבית שלנו',
       artwork: [{ src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }],
     })
     navigator.mediaSession.setActionHandler('pause', onPause)

@@ -26,6 +26,10 @@ const person = (v: unknown): PersonId | null => (isPersonId(v) ? v : null)
 export const verifyFamilyCode = (code: string, signal?: AbortSignal) =>
   dbRpc<string | null>('family_name', {}, { code, signal })
 
+/** שינוי שם המשפחה (לכל המכשירים). מחזיר את השם כפי שנשמר. */
+export const saveFamilyName = (code: string, name: string, signal?: AbortSignal) =>
+  dbRpc<string>('set_family_name', { p_name: name }, { code, signal })
+
 // ---------- משימות ----------
 
 export type TaskList = 'shabbat' | 'weekday'

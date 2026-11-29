@@ -35,6 +35,17 @@ live('Supabase, family code access', () => {
     }
   })
 
+  it('renames only its own family, and only to a sensible name', async () => {
+    await expect(dbRpc('set_family_name', { p_name: 'זרים' }, { code: 'wrong-code-0000', signal: signal() })).rejects.toThrow(/40[13]/)
+    await expect(dbRpc('set_family_name', { p_name: '   ' }, { code, signal: signal() })).rejects.toThrow(/400/)
+    try {
+      expect(await dbRpc('set_family_name', { p_name: '  בדיקה   שינוי ' }, { code, signal: signal() })).toBe('בדיקה שינוי')
+      expect(await verifyFamilyCode(code, signal())).toBe('בדיקה שינוי')
+    } finally {
+      await dbRpc('set_family_name', { p_name: 'משפחת בדיקה' }, { code, signal: signal() })
+    }
+  })
+
   it('rejects a weekday task without a date', async () => {
     await expect(
       dbInsert('tasks', { list: 'weekday', text: 'בלי תאריך' }, { code, signal: signal() }),
