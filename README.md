@@ -18,6 +18,8 @@ pnpm test:live          # בדיקה מול Hebcal ו־Open-Meteo האמיתיי
 pnpm run deploy:manual  # פריסה ידנית מהמחשב (בדרך כלל לא צריך)
 ```
 
+אייקון האפליקציה (בית עם לב) נוצר מקוד אחד: `pnpm icons` מייצר את ה־favicon, את אייקוני האתר, ואת אייקוני ההפעלה ומסכי הפתיחה באנדרואיד (`scripts/make-icons.mjs`). צריך Chromium של Playwright, או `PW_CHROMIUM_PATH`.
+
 ## נתונים משותפים
 
 - המסד: Supabase (פרויקט `shabbat-prep`, אזור eu-central-1). הסכמה ב־`supabase/migrations/`.
