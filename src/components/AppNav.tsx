@@ -19,15 +19,15 @@ interface NavItem {
 const PHONE_ITEMS: NavItem[] = [
   { route: 'shabbat', label: 'שבת', icon: 'candle', tone: 'info' },
   { route: 'tasks', label: 'משימות', icon: 'list', tone: 'tasks' },
-  { route: 'week', label: 'השבוע', icon: 'calendar', tone: 'checklist' },
+  { route: 'week', label: 'יומן', icon: 'calendar', tone: 'checklist' },
   { route: 'recipes', label: 'מתכונים', icon: 'chef', tone: 'recipes' },
   { route: 'timer', label: 'טיימר', icon: 'timer', tone: 'timer' },
 ]
 
-/** במסך רחב: לוח השבת (עם כל הווידג'טים) והשבוע */
+/** במסך רחב: לוח השבת (עם כל הווידג'טים) והיומן */
 const WIDE_ITEMS: NavItem[] = [
   { route: 'shabbat', label: 'הכנות לשבת', icon: 'candle', tone: 'info' },
-  { route: 'week', label: 'השבוע', icon: 'calendar', tone: 'checklist' },
+  { route: 'week', label: 'יומן', icon: 'calendar', tone: 'checklist' },
 ]
 
 /** בזמן ריצה הטאב של הטיימר מציג את הזמן שנותר, כדי לראות אותו מכל מסך. */
@@ -56,7 +56,7 @@ export function AppNav({ onMenu }: { onMenu: () => void }) {
   const counts: Partial<Record<Route, number>> = { tasks: openShabbat, week: openToday }
 
   const items = phone ? PHONE_ITEMS : WIDE_ITEMS
-  // במסך רחב כל מה שאינו "השבוע" הוא לוח השבת
+  // במסך רחב כל מה שאינו היומן הוא לוח השבת
   const active: Route = phone ? route : route === 'week' ? 'week' : 'shabbat'
 
   const go = (event: MouseEvent<HTMLAnchorElement>, item: NavItem) => {

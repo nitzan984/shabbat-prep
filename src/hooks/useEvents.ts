@@ -26,7 +26,7 @@ export const eventActions = {
     }),
 }
 
-/** "של מי" במסך השבוע: העדפה של המכשיר, לא משותפת */
+/** "של מי" ביומן: העדפה של המכשיר, לא משותפת */
 const filterStore = createPersistentStore<PersonFilter>(
   'person-filter',
   () => 'all',

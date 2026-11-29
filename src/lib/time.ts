@@ -146,3 +146,54 @@ export const formatShortDate = (iso: IsoDate) => {
 }
 
 export const HEBREW_DAY_LETTERS = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳']
+
+/** חודש אזרחי בפורמט YYYY-MM */
+export type MonthKey = string
+
+const pad2 = (n: number) => String(n).padStart(2, '0')
+
+export const monthOf = (iso: IsoDate): MonthKey => iso.slice(0, 7)
+
+export function addMonths(key: MonthKey, months: number): MonthKey {
+  const [y, m] = key.split('-').map(Number)
+  const d = new Date(Date.UTC(y, m - 1 + months, 1))
+  return `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}`
+}
+
+/** כמה חודשים מ־a עד b (b אחרי a = חיובי) */
+export function monthsBetween(a: MonthKey, b: MonthKey): number {
+  const [ya, ma] = a.split('-').map(Number)
+  const [yb, mb] = b.split('-').map(Number)
+  return (yb - ya) * 12 + (mb - ma)
+}
+
+export const firstOfMonth = (key: MonthKey): IsoDate => `${key}-01`
+
+export function lastOfMonth(key: MonthKey): IsoDate {
+  const [y, m] = key.split('-').map(Number)
+  return new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10)
+}
+
+/**
+ * לוח חודש: שבועות של 7 ימים, ראשון עד שבת.
+ * null = משבצת ריקה לפני היום הראשון או אחרי האחרון.
+ */
+export function monthGrid(key: MonthKey): (IsoDate | null)[][] {
+  const first = firstOfMonth(key)
+  const count = Number(lastOfMonth(key).slice(8))
+  const cells: (IsoDate | null)[] = [
+    ...Array<null>(weekdayOf(first)).fill(null),
+    ...Array.from({ length: count }, (_, i) => addDays(first, i)),
+  ]
+  while (cells.length % 7) cells.push(null)
+  return Array.from({ length: cells.length / 7 }, (_, w) => cells.slice(w * 7, w * 7 + 7))
+}
+
+const monthYearFormatter = new Intl.DateTimeFormat('he-IL', { timeZone: 'UTC', month: 'long', year: 'numeric' })
+const monthNameFormatter = new Intl.DateTimeFormat('he-IL', { timeZone: 'UTC', month: 'long' })
+
+/** "דצמבר 2026" */
+export const formatMonthYear = (key: MonthKey) => monthYearFormatter.format(utcNoon(firstOfMonth(key)))
+
+/** "דצמבר" */
+export const formatMonthName = (key: MonthKey) => monthNameFormatter.format(utcNoon(firstOfMonth(key)))

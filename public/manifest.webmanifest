@@ -19,7 +19,7 @@
   ],
   "shortcuts": [
     { "name": "משימות לשבת", "short_name": "משימות", "url": "/#/tasks", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "השבוע", "url": "/#/week", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "יומן", "url": "/#/week", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
     { "name": "טיימר", "url": "/#/timer", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
   ]
 }

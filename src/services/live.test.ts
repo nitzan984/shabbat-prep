@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { formatTime } from '../lib/time'
-import { fetchShabbatWeek } from './hebcal'
+import { fetchJewishCalendar, fetchShabbatWeek } from './hebcal'
 import { fetchForecast } from './weather'
 
 const live = process.env.LIVE ? describe : describe.skip
@@ -51,6 +51,32 @@ live('Hebcal, Shabbat Vayishlach 5787', () => {
     const week = await fetchShabbatWeek('2027-04-23', AbortSignal.timeout(20_000))
     expect(week.title).toContain('פסח')
     expect(week.torah[0]).toEqual({ book: 'שמות', ref: '33:12-34:26' })
+  })
+})
+
+live('Hebcal, Jewish calendar for the year view', () => {
+  it('returns holidays, fasts, Rosh Chodesh, parashot and the four national days', async () => {
+    const notes = await fetchJewishCalendar('2026-11', AbortSignal.timeout(20_000))
+    const on = (date: string) => notes.filter((n) => n.date === date).map((n) => `${n.kind}:${n.title}`)
+
+    expect(on('2026-12-04')).toContain('holiday:חנוכה: א׳ נר')
+    expect(on('2026-12-05')).toContain('parasha:פרשת וישב')
+    expect(on('2026-12-10')).toContain('roshchodesh:ראש חודש טבת')
+    expect(on('2026-12-20')).toContain('fast:עשרה בטבת')
+    expect(on('2027-05-12')).toContain('national:יום העצמאות')
+
+    const pesach = notes.find((n) => n.title.startsWith('פסח') && n.yomtov)
+    expect(pesach?.date.startsWith('2027-04')).toBe(true)
+
+    // ימים מודרניים אחרים לא נכנסים, וגם לא שבתות מיוחדות
+    const titles = notes.map((n) => n.title)
+    expect(titles).not.toContain('יום השפה העברית')
+    expect(titles).not.toContain('יום הרצל')
+    expect(titles.some((t) => t.startsWith('שבת שקלים'))).toBe(false)
+
+    // 13 חודשים: עד סוף נובמבר 2027
+    expect(notes.at(-1)!.date <= '2027-11-30').toBe(true)
+    expect(notes.some((n) => n.date >= '2027-11-01')).toBe(true)
   })
 })
 

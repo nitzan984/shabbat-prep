@@ -49,8 +49,8 @@ interface TaskRow extends Row {
   position: number
 }
 
-/** כמה זמן אחורה טוענים משימות שבוע (לניווט לשבועות קודמים) */
-const TASK_HISTORY_DAYS = 42
+/** כמה זמן אחורה טוענים משימות ואירועים: מספיק לחודש הקודם המלא ביומן */
+const TASK_HISTORY_DAYS = 62
 
 export const tasksSpec: TableSpec<Task, TaskRow> = {
   table: 'tasks',
