@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { parseReadings, stripNiqqud } from './hebrew'
-import { addDays, formatCountdown, israelDay } from './time'
+import { gematria, hebrewDate, hebrewMonthsSpan } from './hebrewDate'
+import { addDays, addMonths, formatCountdown, israelDay, lastOfMonth, monthGrid, monthsBetween } from './time'
 import { resolveFriday, shabbatPhase } from './week'
 
 const at = (iso: string) => Date.parse(iso)
@@ -78,5 +79,60 @@ describe('hebrew', () => {
       { book: 'מלכים ב׳', ref: '11:17-12:17' },
     ])
     expect(parseReadings('Song of Songs 1:1-8:14')).toEqual([{ book: 'שיר השירים', ref: '1:1-8:14' }])
+  })
+})
+
+describe('month helpers', () => {
+  it('moves between months across years', () => {
+    expect(addMonths('2026-12', 1)).toBe('2027-01')
+    expect(addMonths('2027-01', -1)).toBe('2026-12')
+    expect(addMonths('2026-11', 11)).toBe('2027-10')
+    expect(monthsBetween('2026-11', '2027-10')).toBe(11)
+    expect(monthsBetween('2026-11', '2026-10')).toBe(-1)
+  })
+
+  it('knows the last day, including leap February', () => {
+    expect(lastOfMonth('2026-11')).toBe('2026-11-30')
+    expect(lastOfMonth('2027-02')).toBe('2027-02-28')
+    expect(lastOfMonth('2028-02')).toBe('2028-02-29')
+  })
+
+  it('lays out a month from Sunday to Saturday', () => {
+    // נובמבר 2026 מתחיל בראשון: 5 שבועות, בלי ריפוד בהתחלה
+    const november = monthGrid('2026-11')
+    expect(november).toHaveLength(5)
+    expect(november[0][0]).toBe('2026-11-01')
+    expect(november[4]).toEqual(['2026-11-29', '2026-11-30', null, null, null, null, null])
+
+    // אוגוסט 2026 מתחיל בשבת: 6 שבועות, היום הראשון בעמודה האחרונה
+    const august = monthGrid('2026-08')
+    expect(august).toHaveLength(6)
+    expect(august[0]).toEqual([null, null, null, null, null, null, '2026-08-01'])
+    expect(august.flat().filter(Boolean)).toHaveLength(31)
+  })
+})
+
+describe('hebrewDate', () => {
+  it('writes numbers in Hebrew letters', () => {
+    expect(gematria(1)).toBe('א׳')
+    expect(gematria(15)).toBe('ט״ו')
+    expect(gematria(16)).toBe('ט״ז')
+    expect(gematria(19)).toBe('י״ט')
+    expect(gematria(30)).toBe('ל׳')
+    expect(gematria(787)).toBe('תשפ״ז')
+    expect(gematria(786)).toBe('תשפ״ו')
+  })
+
+  it('converts a civil date', () => {
+    expect(hebrewDate('2026-11-29')).toEqual({ day: 19, dayLabel: 'י״ט', month: 'כסלו', year: 5787, yearLabel: 'תשפ״ז' })
+    // תשפ״ז מעוברת: שני חודשי אדר
+    expect(hebrewDate('2027-02-15').month).toBe('אדר א׳')
+    expect(hebrewDate('2027-03-15').month).toBe('אדר ב׳')
+  })
+
+  it('names the Hebrew months a civil month covers', () => {
+    expect(hebrewMonthsSpan('2026-12')).toBe('כסלו–טבת תשפ״ז')
+    // ראש השנה תשפ״ז: 12.9.2026
+    expect(hebrewMonthsSpan('2026-09')).toBe('אלול תשפ״ו–תשרי תשפ״ז')
   })
 })

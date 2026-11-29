@@ -1,6 +1,6 @@
 import { LOCATION } from '../config'
 import { parseReadings, stripNiqqud, type Reading } from '../lib/hebrew'
-import { addDays, isoParts, type IsoDate } from '../lib/time'
+import { addDays, addMonths, firstOfMonth, isoParts, lastOfMonth, type IsoDate, type MonthKey } from '../lib/time'
 import { buildUrl, getJson } from './http'
 
 // ---------- מבנה התגובות של Hebcal (נבדק מול תגובה אמיתית, נובמבר 2026) ----------
@@ -201,4 +201,79 @@ export async function fetchShabbatWeek(friday: IsoDate, signal: AbortSignal): Pr
     fetchHebrewDates(addDays(friday, -6), saturday, signal),
   ])
   return toShabbatWeek(friday, shabbat, fridayZmanim, saturdayZmanim, hebrewDates)
+}
+
+// ---------- לוח השנה: חגים, צומות, ראשי חודשים, פרשות וימים לאומיים ----------
+
+interface HebcalCalendarItem {
+  title: string
+  /** "2026-12-05" */
+  date: string
+  category: 'holiday' | 'roshchodesh' | 'parashat' | string
+  /** major | minor | fast | modern | shabbat */
+  subcat?: string
+  hebrew: string
+  /** השם באנגלית, גם כשהבקשה בעברית */
+  title_orig?: string
+  yomtov?: boolean
+}
+
+interface HebcalCalendarResponse {
+  items: HebcalCalendarItem[]
+}
+
+export type DayNoteKind = 'holiday' | 'fast' | 'roshchodesh' | 'parasha' | 'national'
+
+/** משהו שכתוב בלוח העברי ביום מסוים */
+export interface DayNote {
+  date: IsoDate
+  kind: DayNoteKind
+  /** "ראש חודש טבת", "פרשת וישב", "חנוכה: א׳ נר" */
+  title: string
+  /** יום טוב: חג שאסור בו במלאכה */
+  yomtov: boolean
+}
+
+/** מהימים המודרניים בלוח של Hebcal מציגים רק את אלה */
+const NATIONAL_DAYS = new Set(['Yom HaShoah', 'Yom HaZikaron', "Yom HaAtzma'ut", 'Yom Yerushalayim'])
+
+function noteKind(item: HebcalCalendarItem): DayNoteKind | null {
+  if (item.category === 'parashat') return 'parasha'
+  if (item.category === 'roshchodesh') return 'roshchodesh'
+  if (item.category !== 'holiday') return null
+  if (item.subcat === 'fast') return 'fast'
+  if (item.subcat === 'modern') return NATIONAL_DAYS.has(item.title_orig ?? '') ? 'national' : null
+  if (item.subcat === 'major' || item.subcat === 'minor') return 'holiday'
+  return null
+}
+
+/** חודשים שנכנסים בבקשה אחת: חודש אחורה ו־12 קדימה */
+export const CALENDAR_MONTHS = 13
+
+/**
+ * בקשה אחת לכל הלוח של 13 חודשים, מהיום הראשון של חודש start.
+ * לוח ארץ ישראל, בעברית. בלי חגים של דתות אחרות (Hebcal לא כולל אותם).
+ */
+export async function fetchJewishCalendar(start: MonthKey, signal: AbortSignal): Promise<DayNote[]> {
+  const url = buildUrl('https://www.hebcal.com/hebcal', {
+    v: 1,
+    cfg: 'json',
+    i: 'on', // לוח ארץ ישראל: יום טוב אחד, פרשות של ארץ ישראל
+    lg: 'he',
+    maj: 'on', // חגים
+    min: 'on', // ט״ו בשבט, ל״ג בעומר וכו׳
+    mf: 'on', // צומות
+    nx: 'on', // ראש חודש
+    mod: 'on', // ימים לאומיים (מסוננים למטה)
+    s: 'on', // פרשת השבוע
+    ss: 'off', // בלי שבתות מיוחדות
+    start: firstOfMonth(start),
+    end: lastOfMonth(addMonths(start, CALENDAR_MONTHS - 1)),
+  })
+  const response = await getJson<HebcalCalendarResponse>(url, signal)
+  return response.items.flatMap((item) => {
+    const kind = noteKind(item)
+    if (!kind) return []
+    return [{ date: item.date.slice(0, 10), kind, title: stripNiqqud(item.hebrew || item.title), yomtov: item.yomtov === true }]
+  })
 }

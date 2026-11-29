@@ -1,4 +1,4 @@
-import type { PersonId } from '../lib/family'
+import type { PersonFilter, PersonId } from '../lib/family'
 import { newId } from '../lib/store'
 import type { IsoDate } from '../lib/time'
 import { tasksSpec, type Task, type TaskList } from '../services/shared'
@@ -40,3 +40,7 @@ export const taskActions = {
   hasOpenShabbatTask: (text: string) =>
     tasks.current().some((t) => t.list === 'shabbat' && !t.done && t.text === text),
 }
+
+/** משימות שבוע ליום מסוים, לפי הסינון "של מי" */
+export const visibleTasksOn = (all: Task[], date: IsoDate, filter: PersonFilter) =>
+  tasksOn(all, date).filter((t) => filter === 'all' || t.assignee === filter)

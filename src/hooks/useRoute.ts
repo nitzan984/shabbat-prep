@@ -3,7 +3,7 @@ import { israelDay } from '../lib/time'
 
 /**
  * המסך הנוכחי, לפי ה־hash בכתובת (#/tasks). בטלפון כל טאב בסרגל התחתון הוא מסך;
- * במסך רחב יש שני מסכים: לוח השבת והשבוע.
+ * במסך רחב יש שני מסכים: לוח השבת והיומן.
  */
 
 export const ROUTES = ['shabbat', 'tasks', 'week', 'recipes', 'timer'] as const
@@ -14,7 +14,7 @@ const parse = (hash: string): Route | null => {
   return ROUTES.includes(name as Route) ? (name as Route) : null
 }
 
-/** בלי hash: ראשון–חמישי נפתח על השבוע, שישי ושבת על הכנות לשבת */
+/** בלי hash: ראשון–חמישי נפתח על היומן, שישי ושבת על הכנות לשבת */
 const defaultRoute = (): Route => (israelDay(Date.now()).weekday <= 4 ? 'week' : 'shabbat')
 
 let current: Route = typeof location === 'undefined' ? 'shabbat' : (parse(location.hash) ?? defaultRoute())
