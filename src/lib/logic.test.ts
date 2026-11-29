@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { parseReadings, stripNiqqud } from './hebrew'
+import { familySurname, familyTitle } from './family'
 import { gematria, hebrewDate, hebrewMonthsSpan } from './hebrewDate'
 import { addDays, addMonths, formatCountdown, israelDay, lastOfMonth, monthGrid, monthsBetween } from './time'
 import { resolveFriday, shabbatPhase } from './week'
@@ -134,5 +135,23 @@ describe('hebrewDate', () => {
     expect(hebrewMonthsSpan('2026-12')).toBe('כסלו–טבת תשפ״ז')
     // ראש השנה תשפ״ז: 12.9.2026
     expect(hebrewMonthsSpan('2026-09')).toBe('אלול תשפ״ו–תשרי תשפ״ז')
+  })
+})
+
+describe('familyTitle', () => {
+  it('adds "משפחת" to a surname, keeps full names, and hides the placeholder', () => {
+    expect(familyTitle('כהן')).toBe('משפחת כהן')
+    expect(familyTitle('  בן   דוד ')).toBe('משפחת בן דוד')
+    expect(familyTitle('משפחת לוי')).toBe('משפחת לוי')
+    expect(familyTitle('בית אבא')).toBe('בית אבא')
+    expect(familyTitle('המשפחה')).toBeNull()
+    expect(familyTitle('')).toBeNull()
+    expect(familyTitle(null)).toBeNull()
+  })
+
+  it('shows only the surname in the edit field', () => {
+    expect(familySurname('משפחת לוי')).toBe('לוי')
+    expect(familySurname('כהן')).toBe('כהן')
+    expect(familySurname('המשפחה')).toBe('')
   })
 })

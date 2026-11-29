@@ -1,6 +1,8 @@
+import { familyTitle } from '../lib/family'
+import { defineQuery, mutate, useQuery } from '../lib/query'
 import { createPersistentStore, useStore } from '../lib/store'
 import { isDbConfigured } from '../services/db'
-import { verifyFamilyCode } from '../services/shared'
+import { saveFamilyName, verifyFamilyCode } from '../services/shared'
 import { showToast } from './useNotices'
 
 /**
@@ -64,3 +66,38 @@ export function consumeInviteLink() {
 }
 
 export const useFamily = () => useStore(familyStore)
+
+/** שם המשפחה מהשרת, כדי ששינוי שם יגיע לכל הטלפונים תוך כמה דקות */
+const familyNameQuery = defineQuery<string, string | null>({
+  name: 'family-name',
+  fetch: (code, signal) => verifyFamilyCode(code, signal),
+  staleTime: 5 * 60_000,
+  refetchInterval: 15 * 60_000,
+  persist: { keep: 1 },
+})
+
+/** הכותרת: "משפחת כהן", או null כשעוד לא נקבע שם (ואז "הבית שלנו") */
+export function useFamilyTitle(): string | null {
+  const family = useFamily()
+  const query = useQuery(familyNameQuery, family.code ?? '', { enabled: family.code !== null })
+  if (!family.code) return null
+  return familyTitle(query.data !== undefined ? query.data : family.name)
+}
+
+export type RenameResult = 'ok' | 'invalid' | 'error'
+
+/** שינוי שם המשפחה, משותף לכל המכשירים */
+export async function renameFamily(rawName: string): Promise<RenameResult> {
+  const { code } = familyStore.get()
+  const name = rawName.trim().replace(/\s+/g, ' ')
+  if (!code) return 'error'
+  if (name.length < 1 || name.length > 40) return 'invalid'
+  const ok = await mutate(
+    familyNameQuery,
+    code,
+    () => name,
+    () => saveFamilyName(code, name, AbortSignal.timeout(15_000)),
+  )
+  if (ok) familyStore.set((f) => ({ ...f, name }))
+  return ok ? 'ok' : 'error'
+}

@@ -7,7 +7,7 @@ import type { CapacitorConfig } from '@capacitor/cli'
  */
 const config: CapacitorConfig = {
   appId: 'app.shabbatprep',
-  appName: 'מכינים שבת',
+  appName: 'הבית שלנו',
   webDir: 'dist',
   server: {
     url: 'https://shabbat-prep-two.vercel.app',

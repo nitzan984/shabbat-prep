@@ -1,5 +1,5 @@
 /*
- * Service worker של "מכינים שבת": מטמון למעטפת האפליקציה, כדי שתיפתח מהר וגם בלי קליטה.
+ * Service worker של "הבית שלנו": מטמון למעטפת האפליקציה, כדי שתיפתח מהר וגם בלי קליטה.
  * הנתונים עצמם (Hebcal, מזג אוויר, Supabase) לא נשמרים כאן: האפליקציה שומרת אותם ב־localStorage.
  */
 const VERSION = 'v1'
@@ -32,7 +32,7 @@ self.addEventListener('push', (event) => {
     data = { body: event.data ? event.data.text() : '' }
   }
   event.waitUntil(
-    self.registration.showNotification(data.title || 'מכינים שבת', {
+    self.registration.showNotification(data.title || 'הבית שלנו', {
       body: data.body || '',
       tag: data.tag,
       icon: '/icons/icon-192.png',

@@ -3108,3 +3108,23 @@ body:has(.update-banner) .toasts {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+/* ================= שם המשפחה בהגדרות ================= */
+.family-name {
+  display: grid;
+  gap: 6px;
+}
+
+.family-name__label {
+  font-weight: 700;
+}
+
+.family-name__row {
+  display: flex;
+  gap: 8px;
+}
+
+.family-name__row .input {
+  flex: 1;
+  min-inline-size: 0;
+}
