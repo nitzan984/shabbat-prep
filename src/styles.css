@@ -1555,6 +1555,12 @@ select.input {
   --p-ink: #0369a1;
   --p-tint: #e0f2fe;
 }
+.person-select--achem,
+.person-tag--achem,
+.person-chip--achem {
+  --p-ink: #be123c;
+  --p-tint: #ffe4e6;
+}
 .person-tag--family,
 .person-chip--all {
   --p-ink: #1e1b4b;

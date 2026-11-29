@@ -1,5 +1,5 @@
 /**
- * send-reminders: נקראת כל דקה מ־pg_cron (ראו migrations/20261129_003_reminders.sql).
+ * send-reminders: נקראת כל דקה מ־pg_cron (ראו migrations/20261128223034_reminders_cron.sql).
  * לוקחת מהמסד את התזכורות שהגיע זמנן ושולחת אותן בהתראות Push.
  * בהרצה הראשונה יוצרת מפתחות VAPID: הפרטי נשמר ב־Vault, הציבורי בטבלת settings.
  */
@@ -8,7 +8,7 @@ import webpush from 'npm:web-push@3.6.7'
 
 const sql = postgres(Deno.env.get('SUPABASE_DB_URL')!, { prepare: false, max: 1 })
 
-const NAMES: Record<string, string> = { shir: 'שיר', michal: 'מיכל', eitan: 'איתן', amit: 'עמית' }
+const NAMES: Record<string, string> = { shir: 'שיר', michal: 'מיכל', eitan: 'איתן', amit: 'עמית', achem: 'אצ׳ם' }
 
 interface Due {
   subscription_id: string

@@ -4,6 +4,7 @@ export const PEOPLE = [
   { id: 'michal', name: 'מיכל' },
   { id: 'eitan', name: 'איתן' },
   { id: 'amit', name: 'עמית' },
+  { id: 'achem', name: 'אצ׳ם' },
 ] as const
 
 export type PersonId = (typeof PEOPLE)[number]['id']

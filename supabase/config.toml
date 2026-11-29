@@ -1,0 +1,6 @@
+# הגדרות ל־Supabase CLI (פריסה מ־GitHub Actions). הפרויקט: shabbat-prep.
+project_id = "shabbat-prep"
+
+[functions.send-reminders]
+# pg_cron קורא לפונקציה עם סוד משלו (x-cron-secret), לא עם JWT
+verify_jwt = false

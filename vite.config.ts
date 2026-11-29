@@ -38,6 +38,8 @@ export default defineConfig(({ mode }) => {
       __APP_BUILD__: JSON.stringify(info),
     },
     test: {
+      // e2e/ רץ ב־Playwright, לא ב־Vitest
+      include: ['src/**/*.test.ts'],
       // הבדיקות החיות צריכות גם משתנים בלי VITE_ (קוד משפחת הבדיקה)
       env: loadEnv(mode, process.cwd(), ''),
     },
