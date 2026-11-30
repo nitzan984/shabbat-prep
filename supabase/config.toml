@@ -4,3 +4,11 @@ project_id = "shabbat-prep"
 [functions.send-reminders]
 # pg_cron קורא לפונקציה עם סוד משלו (x-cron-secret), לא עם JWT
 verify_jwt = false
+
+[functions.google-auth]
+# הדפדפן מגיע לכאן בהפניה מגוגל, בלי JWT; ההגנה היא ה־state החד־פעמי
+verify_jwt = false
+
+[functions.google-sync]
+# pg_cron והמסד קוראים לפונקציה עם סוד משלהם (x-sync-secret), לא עם JWT
+verify_jwt = false

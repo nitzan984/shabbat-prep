@@ -62,7 +62,7 @@ jobs:
           retention-days: 7
 
   deploy-supabase:
-    name: Deploy database and reminders function
+    name: Deploy database and functions
     needs: test
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
@@ -101,3 +101,9 @@ jobs:
       - name: Deploy send-reminders
         if: steps.secrets.outputs.ready == 'true'
         run: supabase functions deploy send-reminders --project-ref "$PROJECT_REF" --no-verify-jwt
+
+      - name: Deploy Google Calendar sync
+        if: steps.secrets.outputs.ready == 'true'
+        run: |
+          supabase functions deploy google-auth --project-ref "$PROJECT_REF" --no-verify-jwt
+          supabase functions deploy google-sync --project-ref "$PROJECT_REF" --no-verify-jwt
