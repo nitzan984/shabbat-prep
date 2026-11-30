@@ -51,13 +51,15 @@ export interface MockOptions {
   family?: boolean
   /** הגדרות תזכורות שמורות במכשיר */
   reminders?: { enabled: boolean; people: string[]; leadMinutes: number }
+  /** מה google_status מחזיר (null = לא מחובר) */
+  google?: Record<string, unknown> | null
 }
 
 /**
  * מחליף את כל הרשת החיצונית בנתונים קבועים, ושותל מצב התחלתי ב־localStorage.
  * מחזיר את הבקשות לשרת, כדי לבדוק מה האפליקציה שלחה.
  */
-export async function mockBackend(page: Page, { family = true, reminders }: MockOptions = {}) {
+export async function mockBackend(page: Page, { family = true, reminders, google = null }: MockOptions = {}) {
   const calls: { method: string; path: string; body: unknown }[] = []
   // שם המשפחה בשרת המדומה: מתחלף כשהאפליקציה שומרת שם חדש
   let familyName = FAMILY.name
@@ -84,6 +86,8 @@ export async function mockBackend(page: Page, { family = true, reminders }: Mock
       return route.fulfill({ json: familyName })
     }
     if (path === 'rpc/push_public_key') return route.fulfill({ json: null })
+    if (path === 'rpc/google_status') return route.fulfill({ json: google })
+    if (path === 'rpc/google_connect_start') return route.fulfill({ json: 'test-state' })
     if (path.startsWith('rpc/')) return route.fulfill({ status: 204 })
     if (request.method() !== 'GET') return route.fulfill({ status: request.method() === 'POST' ? 201 : 204 })
     if (path === 'events') return route.fulfill({ json: EVENTS })

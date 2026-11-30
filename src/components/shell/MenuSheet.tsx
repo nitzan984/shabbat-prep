@@ -7,6 +7,7 @@ import { applyUpdate, checkForUpdate, currentBuild, formatBuildTime, useUpdateAv
 import { FamilyGate } from '../FamilyGate'
 import { Icon } from '../ui/Icon'
 import { InstallButton } from './InstallButton'
+import { GoogleSection } from './GoogleSection'
 import { RemindersSection } from './RemindersSection'
 import { SectionsSection } from './SectionsSection'
 
@@ -77,6 +78,8 @@ export function MenuSheet({ ref }: { ref: Ref<HTMLDialogElement> }) {
       </section>
 
       <SectionsSection />
+
+      {family.code && <GoogleSection />}
 
       {family.code && <RemindersSection />}
 

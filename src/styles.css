@@ -3202,3 +3202,13 @@ body:has(.update-banner) .toasts {
   display: grid;
   gap: 8px;
 }
+
+/* ================= הגדרות: יומן גוגל ================= */
+.google-status {
+  color: var(--muted);
+}
+
+.google-status--error {
+  color: #b42318;
+  font-weight: 600;
+}
