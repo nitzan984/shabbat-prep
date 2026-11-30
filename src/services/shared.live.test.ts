@@ -78,3 +78,22 @@ live('Supabase, reminder subscriptions', () => {
     expect(await dbRpc('delete_push_subscription', { p_endpoint: endpoint }, { code, signal: signal() })).toBeNull()
   })
 })
+
+live('Supabase, Google Calendar connection', () => {
+  it('starts a connection only with the family code, and is not connected yet', async () => {
+    await expect(dbRpc('google_connect_start', {}, { code: 'wrong-code-0000', signal: signal() })).rejects.toThrow(/40[13]/)
+    const state = await dbRpc<string>('google_connect_start', {}, { code, signal: signal() })
+    expect(state).toMatch(/^[0-9a-f]{48}$/)
+    // קוד חדש מחליף את הקודם
+    expect(await dbRpc<string>('google_connect_start', {}, { code, signal: signal() })).not.toBe(state)
+
+    expect(await dbRpc('google_status', {}, { code, signal: signal() })).toBeNull()
+    expect(await dbRpc('google_status', {}, { code: 'wrong-code-0000', signal: signal() })).toBeNull()
+  })
+
+  it('sync-now and disconnect are harmless when not connected, and need the code', async () => {
+    expect(await dbRpc('google_sync_now', {}, { code, signal: signal() })).toBeNull()
+    expect(await dbRpc('google_disconnect', {}, { code, signal: signal() })).toBeNull()
+    await expect(dbRpc('google_disconnect', {}, { code: 'wrong-code-0000', signal: signal() })).rejects.toThrow(/40[13]/)
+  })
+})
