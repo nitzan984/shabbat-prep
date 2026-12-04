@@ -8,7 +8,7 @@ import webpush from 'npm:web-push@3.6.7'
 
 const sql = postgres(Deno.env.get('SUPABASE_DB_URL')!, { prepare: false, max: 1 })
 
-const NAMES: Record<string, string> = { shir: 'שיר', michal: 'מיכל', eitan: 'איתן', amit: 'עמית', achem: 'אצ׳ם' }
+const NAMES: Record<string, string> = { shir: 'שיר', michal: 'מיכל', eitan: 'איתן', amit: 'עמית', achem: 'אצ׳ם', nisan: 'ניסן', tamar: 'תמר' }
 
 interface Due {
   subscription_id: string

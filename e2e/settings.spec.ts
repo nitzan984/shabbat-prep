@@ -61,7 +61,7 @@ test.describe('תזכורות לחוגים ואירועים', () => {
     await expect(lead.getByRole('button', { name: 'שעה' })).toHaveAttribute('aria-pressed', 'true')
 
     const people = settings.getByRole('group', { name: 'על מי' })
-    await expect(people.getByRole('button')).toHaveText(['כולם', 'שיר', 'מיכל', 'איתן', 'עמית', 'אצ׳ם'])
+    await expect(people.getByRole('button')).toHaveText(['כולם', 'שיר', 'מיכל', 'איתן', 'עמית', 'אצ׳ם', 'ניסן', 'תמר'])
     await expect(people.getByRole('button', { name: 'שיר' })).toHaveAttribute('aria-pressed', 'true')
     await people.getByRole('button', { name: 'אצ׳ם' }).click()
     await expect(people.getByRole('button', { name: 'אצ׳ם' })).toHaveAttribute('aria-pressed', 'true')

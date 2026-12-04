@@ -1,6 +1,6 @@
 import { isPersonId, PEOPLE, type PersonId } from '../../lib/family'
 
-/** בחירת אדם (שיר / מיכל / איתן / בלי שיוך), בצבע של האדם שנבחר. */
+/** בחירת אדם מבני המשפחה (או בלי שיוך), בצבע של האדם שנבחר. */
 export function PersonSelect({
   value,
   onChange,
