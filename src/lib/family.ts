@@ -27,6 +27,8 @@ export const PEOPLE = [
   { id: 'eitan', name: 'איתן' },
   { id: 'amit', name: 'עמית' },
   { id: 'achem', name: 'אצ׳ם' },
+  { id: 'nisan', name: 'ניסן' },
+  { id: 'tamar', name: 'תמר' },
 ] as const
 
 export type PersonId = (typeof PEOPLE)[number]['id']

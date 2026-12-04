@@ -16,9 +16,9 @@ test.describe('מסך השבוע', () => {
     await page.getByRole('group', { name: 'תצוגה' }).getByRole('button', { name: 'שבוע' }).click()
   })
 
-  test('כל בני המשפחה בשורת הסינון, כולל עמית ואצ׳ם', async ({ page }) => {
+  test('כל בני המשפחה בשורת הסינון, כולל ניסן ותמר', async ({ page }) => {
     const filter = page.getByRole('group', { name: 'של מי' })
-    await expect(filter.getByRole('button')).toHaveText(['כולם', 'שיר', 'מיכל', 'איתן', 'עמית', 'אצ׳ם'])
+    await expect(filter.getByRole('button')).toHaveText(['כולם', 'שיר', 'מיכל', 'איתן', 'עמית', 'אצ׳ם', 'ניסן', 'תמר'])
   })
 
   test('החוגים מופיעים ביום שלהם', async ({ page }) => {

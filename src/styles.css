@@ -1594,6 +1594,20 @@ a.btn {
   --p-ink: #be123c;
   --p-tint: #ffe4e6;
 }
+.person-select--nisan,
+.person-tag--nisan,
+.person-chip--nisan,
+.dot--nisan {
+  --p-ink: #166534;
+  --p-tint: #dcfce7;
+}
+.person-select--tamar,
+.person-tag--tamar,
+.person-chip--tamar,
+.dot--tamar {
+  --p-ink: #a21caf;
+  --p-tint: #fae8ff;
+}
 .person-tag--family,
 .person-chip--all,
 .dot--family {
